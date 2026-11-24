@@ -142,3 +142,31 @@ assert loop.ctx["long_stopped"] and loop.ctx["generated"] == [100, 900, 100, 900
 loop = episode([100, 900, 100, 700, 100], stop_long=(800, 2))
 assert not loop.ctx["long_stopped"] and len(loop.ctx["generated"]) == 5
 print("early stop: ok")
+
+# ---- scoring a visible-rule run under a smaller budget = running it with that budget ----
+from score_eval import cut  # noqa: E402
+
+
+def row(loop):
+    c = loop.ctx
+    return {"success": loop.end_reason is None, "end_reason": "env", "rounds": len(c["generated"]), "prompt_tokens": 10,
+            "generated": sum(c["generated"]), "generated_rounds": c["generated"], "reasoning": sum(c["reasoning"]),
+            "reasoning_rounds": c["reasoning"], "spent_rounds": c["spent_rounds"], "gen_capped": c["gen_capped"],
+            "context_rounds": c["context_rounds"], "peak_context_tokens": c["peak"]}
+
+
+rounds = [100, 900, 100, 1000, 300, 900, 50] * 3
+for settings in ({}, {"reset_at": 1500}):
+    recorded = row(episode(rounds, **settings))
+    for cap in range(50, 8000, 37):
+        ran = episode(rounds, spend_cap=cap, **settings)
+        scored = cut(recorded, cap, None)
+        assert scored["success"] == (not ran.ctx["spend_capped"]), cap
+        # a run stopped by an observation has no record of the round that never began
+        assert scored["generated"] == sum(ran.ctx["generated"]), cap
+        assert scored["peak_context_tokens"] >= ran.ctx["peak"], cap
+    for rule in ((800, 2), (800, 1), (1000, 3)):
+        ran = episode(rounds, stop_long=rule, **settings)
+        scored = cut(recorded, 0, rule)
+        assert scored["success"] == (not ran.ctx["long_stopped"]) and scored["generated"] == sum(ran.ctx["generated"])
+print("scoring under a smaller budget: ok")
