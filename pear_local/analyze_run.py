@@ -50,7 +50,7 @@ for line in open(os.path.join(run, "val_dumps", "eval_0.jsonl")):
         c = Counter(reasoning=sum(ctx["reasoning"]))
     rows.append({
         "task": ep["env"]["task_id"], "trial": ep["env"]["trial_id"], "success": ep["success"],
-        "end_reason": end.get("end_reason", "?"), "rounds": ep["num_chunks"], "steps": ep["executed_steps"],
+        "end_reason": end.get("end_reason") or (r["extra_fields"].get("episode_stats") or {}).get("end_reason", "?"), "rounds": ep["num_chunks"], "steps": ep["executed_steps"],
         "prompt_tokens": n(r["input"]) + FRAMES_PER_OBS * IMAGE_TOKENS, "response_tokens": sum(c.values()),
         **c, "uid": r["uid"], "episode_uid": ep["uid"],
         **({"peak_context_tokens": ctx["peak"], "generated": sum(ctx["generated"]), "gen_capped": ctx["gen_capped"],
