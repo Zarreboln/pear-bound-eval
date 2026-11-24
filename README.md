@@ -201,6 +201,8 @@ sbatch --gres=gpu:8 \
 | `CTX_SUMMARY` | `1`: ask for a `Progress:` line each round |
 | `CTX_CAP` | context cap in tokens (`0`: none) |
 | `CTX_GEN_CAP` | generated tokens per episode (default 1M) |
+| `CTX_CAP_KEEP` | with `CTX_CAP`: the cap moves in steps. A context over the cap is cut once to at most this many tokens (`0`: to the newest observation alone) and the cut stays until the cap is passed again. `-1` (default): the cap slides |
+| `CTX_SPEND_CAP` | cumulative response tokens per episode, counted as the official loop counts them (generated + observations, evicted or not); the episode ends at this many. `256000` gives every setting the full context's amount of work. `0` (default): off |
 
 Notes:
 

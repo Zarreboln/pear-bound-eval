@@ -6,9 +6,16 @@ Settings come from the workers' environment (eval_long.sbatch passes them as Ray
                  reproduces the official prompt token for token)
     CTX_SUMMARY  1: the system prompt asks for a "Progress:" line after the thinking, kept when the reasoning goes
     CTX_CAP      tokens; when the rebuilt context is longer, whole rounds are evicted, oldest first (0: no cap)
+    CTX_CAP_KEEP tokens, below CTX_CAP; -1 (default): the cap slides as above. Otherwise the cap moves in steps: a
+                 context over CTX_CAP is cut once to at most this many tokens (0: to the newest observation alone, a
+                 fresh start), and the cut stays where it is until the context outgrows CTX_CAP again
     CTX_GEN_CAP  generated tokens per episode; the episode ends (budget) once it has written this many
-The 256k budget applies to the context the model sees (for the full context, the same as the official rule), and
-CTX_GEN_CAP bounds what an episode may generate in total.
+    CTX_SPEND_CAP  response tokens per episode, counted as the official loop counts them: every token after the
+                 initial prompt, generated or injected (reasoning, actions, observations), whether or not it is still
+                 in the context. The episode ends (budget) at this many. 0 (default): no such cap
+Without CTX_SPEND_CAP the 256k budget applies to the context the model sees (for the full context, the same as the
+official rule), and CTX_GEN_CAP bounds what an episode may generate in total. With CTX_SPEND_CAP=256000 every setting
+gets the full context's amount of work: evicting frees memory, not budget.
 
 The system prompt, the task and the first observation are never evicted. The rebuild renders assistant turns with
 reasoning_content and preserve_thinking, which matches the official incremental tokens exactly (ctx_probe.py); a
@@ -47,6 +54,10 @@ class ContextAgentLoop(PearAgentLoop):
         self.summary = os.environ.get("CTX_SUMMARY", "0") == "1"
         self.cap = int(os.environ.get("CTX_CAP", "0"))
         self.gen_cap = int(os.environ.get("CTX_GEN_CAP", "1000000"))
+        self.cap_keep = int(os.environ.get("CTX_CAP_KEEP", "-1"))
+        self.spend_cap = int(os.environ.get("CTX_SPEND_CAP", "0"))
+        if self.cap_keep >= 0 and not self.cap_keep < self.cap:
+            raise ValueError(f"CTX_CAP_KEEP needs CTX_CAP above it: keep {self.cap_keep}, cap {self.cap}")
         # the rebuild renders past reasoning itself (reasoning_content), so the template must keep it
         self.ctx_builder = create_continuous_token_builder(
             self.tokenizer,
@@ -61,10 +72,21 @@ class ContextAgentLoop(PearAgentLoop):
 
     async def run(self, sampling_params: dict[str, Any], **kwargs):
         self.ctx = {"k": self.k, "summary": self.summary, "cap": self.cap, "gen_cap": self.gen_cap, "peak": 0,
-                    "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False}
+                    "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False,
+                    "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False}
+        self._start_episode()
         output = await super().run(sampling_params, **kwargs)
         output.extra_fields["episode"]["ctx"] = self.ctx
         return output
+
+    def _start_episode(self) -> None:
+        self.spent = 0  # response tokens of the rounds already rebuilt away from the mask
+        self.mask_base = 0  # the mask's length right after the last rebuild
+        self.cut: int | None = None  # with CTX_CAP_KEEP: the round whose observation the context resumes at
+
+    def _spent(self, agent_data: AgentData) -> int:
+        """The episode's response tokens so far, evicted or not: what the official loop's mask would hold."""
+        return self.spent + len(agent_data.response_mask or ()) - self.mask_base
 
     async def _handle_pending_state(self, agent_data: AgentData, sampling_params: dict[str, Any]) -> AgentState:
         state = await super()._handle_pending_state(agent_data, sampling_params)
@@ -83,7 +105,19 @@ class ContextAgentLoop(PearAgentLoop):
         if agent_data.assistant_turns:  # the first prompt is the initial one
             await self.loop.run_in_executor(None, self._rebuild, agent_data)
 
-        state = await super()._handle_generating_state(agent_data, sampling_params, ignore_termination)
+        budget = self.response_budget
+        if self.spend_cap:
+            left = self.spend_cap - self._spent(agent_data)
+            if left <= 0:  # the last observation used it up (the official loop ends there too)
+                self.ctx["spent"], self.ctx["spend_capped"] = self._spent(agent_data), True
+                self.end_reason = EndReason.BUDGET
+                return AgentState.TERMINATED
+            # the base loop sizes the round and ends the episode by budget - mask: give it what the episode has left
+            self.response_budget = min(budget, len(agent_data.response_mask) + left)
+        try:
+            state = await super()._handle_generating_state(agent_data, sampling_params, ignore_termination)
+        finally:
+            self.response_budget = budget
 
         text = await self.loop.run_in_executor(None, self.tokenizer.decode, agent_data.response_ids)
         reasoning = text.partition(THINK_END)[0] if THINK_END in text else text
@@ -91,6 +125,11 @@ class ContextAgentLoop(PearAgentLoop):
         self.ctx["reasoning"].append(len(self.tokenizer(reasoning, add_special_tokens=False).input_ids))
         self.ctx["peak"] = max(self.ctx["peak"], len(agent_data.prompt_ids))
 
+        self.ctx["spent"] = self._spent(agent_data)
+        if self.spend_cap and self.ctx["spent"] >= self.spend_cap:
+            self.ctx["spend_capped"] = True
+            self.end_reason = EndReason.BUDGET
+            return AgentState.TERMINATED
         if state != AgentState.TERMINATED and sum(self.ctx["generated"]) >= self.gen_cap:
             self.ctx["gen_capped"] = True
             self.end_reason = EndReason.BUDGET
@@ -99,26 +138,45 @@ class ContextAgentLoop(PearAgentLoop):
 
     def _rebuild(self, agent_data: AgentData) -> None:
         """Rebuilds agent_data's prompt (and images) from its messages under the settings."""
+        # this round's response tokens (generated + observation) join the episode's count before the mask is resized
+        self.spent += len(agent_data.response_mask or ()) - self.mask_base
         messages = agent_data.messages
         prefix, rounds = messages[:2], [messages[i:i + 2] for i in range(2, len(messages), 2)]
         n = len(rounds)
 
-        def render(kept: list[list[dict]]) -> tuple[list[int], list]:
+        def render(first: int, from_observation: bool = False) -> tuple[list[int], list]:
+            """The prompt with rounds first.. kept; from_observation: round first keeps its observation only."""
             out = list(prefix)
-            first = n - len(kept)  # index of the first kept round
-            for j, (assistant, user) in enumerate(kept):
-                keep_reasoning = self.k < 0 or first + j >= n - self.k
-                out += [self._assistant(assistant, keep_reasoning), user]
+            for i in range(first, n):
+                assistant, user = rounds[i]
+                if from_observation and i == first:
+                    out.append(user)
+                else:
+                    out += [self._assistant(assistant, self.k < 0 or i >= n - self.k), user]
             images = [b["image"] for m in out if isinstance(m["content"], list)
                       for b in m["content"] if b.get("type") == "image"]
             return self.ctx_builder.build_initial_tokens(out, tools=[], images=images), images
 
-        kept = rounds
-        ids, images = render(kept)
-        while self.cap and len(ids) > self.cap and len(kept) > 1:  # whole rounds, oldest first; the last one stays
-            kept = kept[1:]
-            ids, images = render(kept)
-        self.ctx["evicted_rounds"] = max(self.ctx["evicted_rounds"], n - len(kept))
+        if self.cap and self.cap_keep >= 0:  # stepped: the last cut while the context fits the cap, else a new one
+            ids, images = render(0) if self.cut is None else render(self.cut, True)
+            if len(ids) > self.cap:
+                # the earliest observation to resume at that fits cap_keep; the newest one if none does
+                self.cut = n - 1
+                ids, images = render(self.cut, True)
+                while self.cut > 0:
+                    earlier = render(self.cut - 1, True)
+                    if len(earlier[0]) > self.cap_keep:
+                        break
+                    self.cut, (ids, images) = self.cut - 1, earlier
+            evicted = 0 if self.cut is None else self.cut + 1
+        else:
+            first = 0
+            ids, images = render(first)
+            while self.cap and len(ids) > self.cap and n - first > 1:  # whole rounds, oldest first; the last one stays
+                first += 1
+                ids, images = render(first)
+            evicted = first
+        self.ctx["evicted_rounds"] = max(self.ctx["evicted_rounds"], evicted)
 
         # the fixed prefix: the initial prompt up to its generation prompt (<|im_start|>assistant\n<think>\n), which a
         # rebuilt round renders differently (<think>\n\n</think> without its reasoning)
@@ -129,6 +187,7 @@ class ContextAgentLoop(PearAgentLoop):
         agent_data.image_data = images
         # verl's response = every token after the initial prompt; an eval trains on nothing, so the mask only sizes it
         agent_data.response_mask = [1] * (len(ids) - len(self.initial_ids))
+        self.mask_base = len(agent_data.response_mask)
         if agent_data.response_logprobs:
             agent_data.response_logprobs = [0.0] * len(agent_data.response_mask)
         self.ctx["rebuilt"].append(len(ids))
