@@ -203,6 +203,7 @@ sbatch --gres=gpu:8 \
 | `CTX_GEN_CAP` | generated tokens per episode (default 1M) |
 | `CTX_CAP_KEEP` | with `CTX_CAP`: the cap moves in steps. A context over the cap is cut once to at most this many tokens (`0`: to the newest observation alone) and the cut stays until the cap is passed again. `-1` (default): the cap slides |
 | `CTX_SPEND_CAP` | cumulative response tokens per episode, counted as the official loop counts them (generated + observations, evicted or not); the episode ends at this many. `256000` gives every setting the full context's amount of work. `0` (default): off |
+| `CTX_THINK_CAP` | reasoning tokens per round: a round still thinking after this many has its reasoning closed and goes on to its answer. `0` (default): no cap |
 
 Notes:
 
@@ -220,6 +221,7 @@ Notes:
 |---|---|
 | [`pear_local/context_loop.py`](pear_local/context_loop.py) | the method: managed-context agent loop |
 | [`pear_local/ctx_agent_loop.yaml`](pear_local/ctx_agent_loop.yaml) | agent-loop config that registers it |
+| [`pear_local/ctx_methods_test.py`](pear_local/ctx_methods_test.py) | CPU checks of the budget caps, the reasoning cap and the early stop |
 | [`pear_local/ctx_probe.py`](pear_local/ctx_probe.py), [`ctx_loop_test.py`](pear_local/ctx_loop_test.py) | CPU checks of the prompt rebuild against the official tokens |
 | [`pear_local/eval_long.sbatch`](pear_local/eval_long.sbatch) | evaluation job (official eval, episode-level resume, optional managed context) |
 | [`pear_local/resume_episodes.py`](pear_local/resume_episodes.py) | resume: `prepare` (skip finished episodes) and `merge` |

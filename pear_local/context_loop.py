@@ -13,6 +13,8 @@ Settings come from the workers' environment (eval_long.sbatch passes them as Ray
     CTX_SPEND_CAP  response tokens per episode, counted as the official loop counts them: every token after the
                  initial prompt, generated or injected (reasoning, actions, observations), whether or not it is still
                  in the context. The episode ends (budget) at this many. 0 (default): no such cap
+    CTX_THINK_CAP  reasoning tokens per round; a round still thinking after this many has its reasoning closed and goes on
+                 to its answer on the same prefix. 0 (default): no cap
 Without CTX_SPEND_CAP the 256k budget applies to the context the model sees (for the full context, the same as the
 official rule), and CTX_GEN_CAP bounds what an episode may generate in total. With CTX_SPEND_CAP=256000 every setting
 gets the full context's amount of work: evicting frees memory, not budget.
@@ -49,6 +51,66 @@ thinking and before the json block, write one line that starts with "Progress:" 
 last action achieved and what remains to be done."""
 
 
+THINK_CLOSING = "\n</think>\n\n"  # what closes a capped round's reasoning, as the model closes its own
+
+
+class ThinkCap:
+    """The loop's server manager with a cap on one round's reasoning: a round whose reasoning is still open after `cap`
+    tokens has it closed (the closing's tokens count as generated) and is continued on the same prefix. A round that
+    closes its reasoning in time is generated as without a cap (an answer the first request cut off is continued).
+    max_tokens, the episode's remaining budget, holds for the whole round. For evaluation: top-k heads are not joined.
+    """
+
+    def __init__(self, server_manager: Any, tokenizer: Any, cap: int) -> None:
+        if cap < 1:
+            raise ValueError(f"CTX_THINK_CAP must be at least 1 token: {cap}")
+        self.server_manager, self.cap = server_manager, cap
+        self.think_end_id: int = tokenizer.convert_tokens_to_ids(THINK_END)
+        self.closing_ids: list[int] = list(tokenizer.encode(THINK_CLOSING, add_special_tokens=False))
+        self.end_ids = {tokenizer.eos_token_id} - {None}
+        self.forced = 0  # closing tokens added to the last round (0: it closed its reasoning itself)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.server_manager, name)
+
+    async def generate(self, request_id: str, *, prompt_ids: list[int], sampling_params: dict[str, Any], **kwargs):
+        self.forced = 0
+        budget = sampling_params["max_tokens"]
+        limit = min(self.cap, budget)
+        first = await self.server_manager.generate(
+            request_id, prompt_ids=prompt_ids, sampling_params={**sampling_params, "max_tokens": limit}, **kwargs)
+        ids = list(first.token_ids)
+        end_ids = self.end_ids | set(sampling_params.get("stop_token_ids") or [])
+        # the round ended by itself (or was aborted), or the episode's budget cut it: nothing to add
+        if len(ids) < limit or limit == budget or ids[-1] in end_ids or first.stop_reason == "aborted":
+            return first
+        closing = [] if self.think_end_id in ids else self.closing_ids[: budget - len(ids)]
+        self.forced = len(closing)
+        room = budget - len(ids) - len(closing)
+        rest = None
+        if room >= 1:
+            rest = await self.server_manager.generate(
+                request_id, prompt_ids=list(prompt_ids) + ids + closing,
+                sampling_params={**sampling_params, "max_tokens": room}, **kwargs)
+        return self._joined(first, closing, rest)
+
+    @staticmethod
+    def _joined(first: Any, closing: list[int], rest: Any):
+        if any("topk" in key for out in (first, rest) if out is not None for key in out.extra_fields):
+            raise NotImplementedError("CTX_THINK_CAP does not join the sampler's top-k heads")
+        log_probs = None
+        if first.log_probs is not None:  # the closing was not sampled
+            log_probs = [*first.log_probs, *[0.0] * len(closing), *((rest.log_probs if rest else None) or [])]
+        last = rest if rest is not None else first
+        preempted = None
+        if first.num_preempted is not None:
+            preempted = first.num_preempted + ((rest.num_preempted or 0) if rest else 0)
+        return first.model_copy(update={
+            "token_ids": [*first.token_ids, *closing, *(rest.token_ids if rest is not None else [])],
+            "log_probs": log_probs, "routed_experts": last.routed_experts, "stop_reason": last.stop_reason,
+            "num_preempted": preempted})
+
+
 class ContextAgentLoop(PearAgentLoop):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -58,6 +120,9 @@ class ContextAgentLoop(PearAgentLoop):
         self.gen_cap = int(os.environ.get("CTX_GEN_CAP", "1000000"))
         self.cap_keep = int(os.environ.get("CTX_CAP_KEEP", "-1"))
         self.spend_cap = int(os.environ.get("CTX_SPEND_CAP", "0"))
+        self.reasoning_cap = int(os.environ.get("CTX_THINK_CAP", "0"))
+        if self.reasoning_cap:
+            self.server_manager = ThinkCap(self.server_manager, self.tokenizer, self.reasoning_cap)
         if self.cap_keep >= 0 and not self.cap_keep < self.cap:
             raise ValueError(f"CTX_CAP_KEEP needs CTX_CAP above it: keep {self.cap_keep}, cap {self.cap}")
         # the rebuild renders past reasoning itself (reasoning_content), so the template must keep it
@@ -76,7 +141,8 @@ class ContextAgentLoop(PearAgentLoop):
         self.ctx = {"k": self.k, "summary": self.summary, "cap": self.cap, "gen_cap": self.gen_cap, "peak": 0,
                     "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False,
                     "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False,
-                    "spent_rounds": [], "context_rounds": []}
+                    "spent_rounds": [], "context_rounds": [],
+                    "think_cap": self.reasoning_cap, "think_forced": []}
         self._start_episode()
         output = await super().run(sampling_params, **kwargs)
         output.extra_fields["episode"]["ctx"] = self.ctx
@@ -131,6 +197,8 @@ class ContextAgentLoop(PearAgentLoop):
         self.ctx["spent"] = self._spent(agent_data)
         self.ctx["spent_rounds"].append(self.ctx["spent"])
         self.ctx["context_rounds"].append(len(agent_data.prompt_ids))
+        if self.reasoning_cap:
+            self.ctx["think_forced"].append(self.server_manager.forced)
         if self.spend_cap and self.ctx["spent"] >= self.spend_cap:
             self.ctx["spend_capped"] = True
             self.end_reason = EndReason.BUDGET
