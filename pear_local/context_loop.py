@@ -21,8 +21,10 @@ The system prompt, the task and the first observation are never evicted. The reb
 reasoning_content and preserve_thinking, which matches the official incremental tokens exactly (ctx_probe.py); a
 round without its reasoning renders as an empty <think></think> block, as Qwen's template renders past turns.
 
-Each episode's record gets "ctx": the settings, peak context, generated and reasoning tokens per turn, and the
-context length at every rebuild.
+Each episode's record gets "ctx": the settings, peak context, generated and reasoning tokens per turn, the context
+length at every rebuild, and per turn the spend count (spent_rounds) and the context length (context_rounds) once the
+turn is generated. An episode run under the visible-context rule can so be scored under any smaller spend cap too
+(score_eval.py --spend-cap): the model is never told its budget, so a smaller cap only cuts the same episode short.
 """
 from __future__ import annotations
 
@@ -73,7 +75,8 @@ class ContextAgentLoop(PearAgentLoop):
     async def run(self, sampling_params: dict[str, Any], **kwargs):
         self.ctx = {"k": self.k, "summary": self.summary, "cap": self.cap, "gen_cap": self.gen_cap, "peak": 0,
                     "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False,
-                    "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False}
+                    "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False,
+                    "spent_rounds": [], "context_rounds": []}
         self._start_episode()
         output = await super().run(sampling_params, **kwargs)
         output.extra_fields["episode"]["ctx"] = self.ctx
@@ -126,6 +129,8 @@ class ContextAgentLoop(PearAgentLoop):
         self.ctx["peak"] = max(self.ctx["peak"], len(agent_data.prompt_ids))
 
         self.ctx["spent"] = self._spent(agent_data)
+        self.ctx["spent_rounds"].append(self.ctx["spent"])
+        self.ctx["context_rounds"].append(len(agent_data.prompt_ids))
         if self.spend_cap and self.ctx["spent"] >= self.spend_cap:
             self.ctx["spend_capped"] = True
             self.end_reason = EndReason.BUDGET
