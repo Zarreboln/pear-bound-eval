@@ -90,15 +90,12 @@ PearAgentLoop._handle_generating_state = base_generate
 def episode(rounds, observation=100, visible=256000, reset_at=None, **settings):
     """Plays the rounds; with reset_at the rebuild keeps 50 tokens once the mask passes it. -> (loop, rounds played)"""
     loop = ContextAgentLoop.__new__(ContextAgentLoop)
+    loop.k, loop.summary, loop.cap, loop.cap_keep = -1, False, 0, -1
     loop.spend_cap = loop.reasoning_cap = 0
     loop.gen_cap, loop.stop_long = 1_000_000, None
     for name, value in settings.items():
         setattr(loop, name, value)
     loop.response_budget, loop.rounds, loop.round, loop.end_reason, loop.tokenizer = visible, rounds, 0, None, Tok()
-    loop.ctx = {
-        "generated": [], "reasoning": [], "peak": 0, "spent": 0, "spend_capped": False, "gen_capped": False,
-        "spent_rounds": [], "context_rounds": [], "think_forced": [],
-        "long_stopped": False}
     loop.initial_ids = [0] * 10
     loop._start_episode()
 

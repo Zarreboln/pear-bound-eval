@@ -142,18 +142,18 @@ class ContextAgentLoop(PearAgentLoop):
         self.initial_ids: list[int] = []
 
     async def run(self, sampling_params: dict[str, Any], **kwargs):
+        output = await super().run(sampling_params, **kwargs)
+        output.extra_fields["episode"]["ctx"] = self.ctx
+        return output
+
+    def _start_episode(self) -> None:
+        """The episode's record and counts; also when the base loop starts a lost episode over."""
         self.ctx = {"k": self.k, "summary": self.summary, "cap": self.cap, "gen_cap": self.gen_cap, "peak": 0,
                     "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False,
                     "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False,
                     "spent_rounds": [], "context_rounds": [],
                     "think_cap": self.reasoning_cap, "think_forced": [],
                     "stop_long": self.stop_long, "long_stopped": False}
-        self._start_episode()
-        output = await super().run(sampling_params, **kwargs)
-        output.extra_fields["episode"]["ctx"] = self.ctx
-        return output
-
-    def _start_episode(self) -> None:
         self.spent = 0  # response tokens of the rounds already rebuilt away from the mask
         self.mask_base = 0  # the mask's length right after the last rebuild
         self.cut: int | None = None  # with CTX_CAP_KEEP: the round whose observation the context resumes at
@@ -163,6 +163,7 @@ class ContextAgentLoop(PearAgentLoop):
         return self.spent + len(agent_data.response_mask or ()) - self.mask_base
 
     async def _handle_pending_state(self, agent_data: AgentData, sampling_params: dict[str, Any]) -> AgentState:
+        self._start_episode()
         state = await super()._handle_pending_state(agent_data, sampling_params)
         if self.summary:  # the rule joins the system prompt before anything is generated
             agent_data.messages[0] = {**agent_data.messages[0],

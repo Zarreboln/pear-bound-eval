@@ -69,7 +69,7 @@ def new_loop(k, cap=0, cap_keep=-1):
     loop.ctx_builder = create_continuous_token_builder(
         tok, hf_model_type=hf_type, chat_template_kwargs={"enable_thinking": True, "preserve_thinking": True},
         processor=proc)
-    loop.ctx = {"evicted_rounds": 0, "rebuilt": [], "peak": 0}
+    loop.summary, loop.gen_cap, loop.spend_cap, loop.reasoning_cap, loop.stop_long = False, 1_000_000, 0, 0, None
     loop.initial_ids = initial
     loop.episode = types.SimpleNamespace(env_args={})
     loop._start_episode()
