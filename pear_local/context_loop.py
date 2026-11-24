@@ -15,6 +15,8 @@ Settings come from the workers' environment (eval_long.sbatch passes them as Ray
                  in the context. The episode ends (budget) at this many. 0 (default): no such cap
     CTX_THINK_CAP  reasoning tokens per round; a round still thinking after this many has its reasoning closed and goes on
                  to its answer on the same prefix. 0 (default): no cap
+    CTX_STOP_LONG  "<tokens>x<rounds>", e.g. 16000x2: the episode ends (budget) after that many rounds of at least that
+                 many reasoning tokens; the last of them still acts. Empty (default): off
 Without CTX_SPEND_CAP the 256k budget applies to the context the model sees (for the full context, the same as the
 official rule), and CTX_GEN_CAP bounds what an episode may generate in total. With CTX_SPEND_CAP=256000 every setting
 gets the full context's amount of work: evicting frees memory, not budget.
@@ -123,6 +125,8 @@ class ContextAgentLoop(PearAgentLoop):
         self.reasoning_cap = int(os.environ.get("CTX_THINK_CAP", "0"))
         if self.reasoning_cap:
             self.server_manager = ThinkCap(self.server_manager, self.tokenizer, self.reasoning_cap)
+        tokens, _, rounds = os.environ.get("CTX_STOP_LONG", "").partition("x")
+        self.stop_long = (int(tokens), int(rounds)) if tokens else None
         if self.cap_keep >= 0 and not self.cap_keep < self.cap:
             raise ValueError(f"CTX_CAP_KEEP needs CTX_CAP above it: keep {self.cap_keep}, cap {self.cap}")
         # the rebuild renders past reasoning itself (reasoning_content), so the template must keep it
@@ -142,7 +146,8 @@ class ContextAgentLoop(PearAgentLoop):
                     "generated": [], "reasoning": [], "rebuilt": [], "evicted_rounds": 0, "gen_capped": False,
                     "cap_keep": self.cap_keep, "spend_cap": self.spend_cap, "spent": 0, "spend_capped": False,
                     "spent_rounds": [], "context_rounds": [],
-                    "think_cap": self.reasoning_cap, "think_forced": []}
+                    "think_cap": self.reasoning_cap, "think_forced": [],
+                    "stop_long": self.stop_long, "long_stopped": False}
         self._start_episode()
         output = await super().run(sampling_params, **kwargs)
         output.extra_fields["episode"]["ctx"] = self.ctx
@@ -173,6 +178,13 @@ class ContextAgentLoop(PearAgentLoop):
     ) -> AgentState:
         if agent_data.assistant_turns:  # the first prompt is the initial one
             await self.loop.run_in_executor(None, self._rebuild, agent_data)
+
+        if self.stop_long:  # checked before a new round, so the round that meets the rule has acted
+            tokens, rounds = self.stop_long
+            if sum(r >= tokens for r in self.ctx["reasoning"]) >= rounds:
+                self.ctx["long_stopped"] = True
+                self.end_reason = EndReason.BUDGET
+                return AgentState.TERMINATED
 
         budget = self.response_budget
         if self.spend_cap:

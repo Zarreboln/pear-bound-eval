@@ -50,8 +50,8 @@ if [ "$LEFT" -gt 0 ]; then
               actor_rollout_ref.rollout.agent.default_agent_loop=ctx_agent
               "$E.CTX_K='$CTX_K'" "$E.CTX_SUMMARY='${CTX_SUMMARY:-0}'" "$E.CTX_CAP='${CTX_CAP:-0}'" "$E.CTX_GEN_CAP='${CTX_GEN_CAP:-1000000}'"
               "$E.CTX_CAP_KEEP='${CTX_CAP_KEEP:--1}'" "$E.CTX_SPEND_CAP='${CTX_SPEND_CAP:-0}'"
-              "$E.CTX_THINK_CAP='${CTX_THINK_CAP:-0}'")
-    echo "ctx: k=$CTX_K summary=${CTX_SUMMARY:-0} cap=${CTX_CAP:-0} gen_cap=${CTX_GEN_CAP:-1000000} cap_keep=${CTX_CAP_KEEP:--1} spend_cap=${CTX_SPEND_CAP:-0} think_cap=${CTX_THINK_CAP:-0}"
+              "$E.CTX_THINK_CAP='${CTX_THINK_CAP:-0}'" "$E.CTX_STOP_LONG='${CTX_STOP_LONG:-}'")
+    echo "ctx: k=$CTX_K summary=${CTX_SUMMARY:-0} cap=${CTX_CAP:-0} gen_cap=${CTX_GEN_CAP:-1000000} cap_keep=${CTX_CAP_KEEP:--1} spend_cap=${CTX_SPEND_CAP:-0} think_cap=${CTX_THINK_CAP:-0} stop_long=${CTX_STOP_LONG:-}"
   fi
   ROLLOUT_NNODES=1 EPISODES=$RUN/episodes_left.json EVAL_STEP=0 RUN=$RUN bash examples/eval/eval_libero.sh "${CTX_ARGS[@]}"
   echo "[$(date -Is)] eval rc=$? sec=$(( $(date +%s)-s ))"

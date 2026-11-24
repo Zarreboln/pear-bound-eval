@@ -204,6 +204,7 @@ sbatch --gres=gpu:8 \
 | `CTX_CAP_KEEP` | with `CTX_CAP`: the cap moves in steps. A context over the cap is cut once to at most this many tokens (`0`: to the newest observation alone) and the cut stays until the cap is passed again. `-1` (default): the cap slides |
 | `CTX_SPEND_CAP` | cumulative response tokens per episode, counted as the official loop counts them (generated + observations, evicted or not); the episode ends at this many. `256000` gives every setting the full context's amount of work. `0` (default): off |
 | `CTX_THINK_CAP` | reasoning tokens per round: a round still thinking after this many has its reasoning closed and goes on to its answer. `0` (default): no cap |
+| `CTX_STOP_LONG` | `<tokens>x<rounds>`, e.g. `16000x2`: the episode ends after that many rounds of at least that many reasoning tokens (the last of them still acts). Empty (default): off |
 
 Notes:
 

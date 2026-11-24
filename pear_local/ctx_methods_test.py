@@ -91,13 +91,14 @@ def episode(rounds, observation=100, visible=256000, reset_at=None, **settings):
     """Plays the rounds; with reset_at the rebuild keeps 50 tokens once the mask passes it. -> (loop, rounds played)"""
     loop = ContextAgentLoop.__new__(ContextAgentLoop)
     loop.spend_cap = loop.reasoning_cap = 0
-    loop.gen_cap = 1_000_000
+    loop.gen_cap, loop.stop_long = 1_000_000, None
     for name, value in settings.items():
         setattr(loop, name, value)
     loop.response_budget, loop.rounds, loop.round, loop.end_reason, loop.tokenizer = visible, rounds, 0, None, Tok()
-    loop.ctx = loop._new_ctx() if hasattr(loop, "_new_ctx") else {
+    loop.ctx = {
         "generated": [], "reasoning": [], "peak": 0, "spent": 0, "spend_capped": False, "gen_capped": False,
-        "spent_rounds": [], "context_rounds": [], "think_forced": []}
+        "spent_rounds": [], "context_rounds": [], "think_forced": [],
+        "long_stopped": False}
     loop.initial_ids = [0] * 10
     loop._start_episode()
 
@@ -138,3 +139,9 @@ assert loop.ctx["generated"] == [1000] and loop.end_reason == EndReason.BUDGET
 loop = episode([600] * 5, gen_cap=1500)
 assert loop.ctx["gen_capped"] and len(loop.ctx["generated"]) == 3
 print("spend cap and per-round record: ok")
+
+loop = episode([100, 900, 100, 900, 100, 100], stop_long=(800, 2))
+assert loop.ctx["long_stopped"] and loop.ctx["generated"] == [100, 900, 100, 900] and loop.end_reason == EndReason.BUDGET
+loop = episode([100, 900, 100, 700, 100], stop_long=(800, 2))
+assert not loop.ctx["long_stopped"] and len(loop.ctx["generated"]) == 5
+print("early stop: ok")
