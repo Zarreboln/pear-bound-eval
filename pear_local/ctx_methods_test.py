@@ -15,10 +15,10 @@ from pear.agent_loop.context_loop import ContextAgentLoop, ThinkCap
 from pear.agent_loop.episode import EndReason
 from verl.experimental.agent_loop.tool_agent_loop import AgentState
 
-END, EOS, CLOSING = 900, 901, [10, END, 11]
+END, EOS = 900, 901
+CLOSING = [10, END, 11]
 tok = types.SimpleNamespace(eos_token_id=EOS, convert_tokens_to_ids=lambda t: END, encode=lambda t, **kw: list(CLOSING),
-                            decode=lambda ids: "x" * len(ids),
-                            __call__=None)
+                            decode=lambda ids: "x" * len(ids))
 
 
 class Out(types.SimpleNamespace):
