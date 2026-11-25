@@ -1,6 +1,6 @@
 # Experiment: what may a 32k-to-8k context cut forget?
 
-Status: **plan and code** (2026-11-25), committed before any GPU job of it. Nothing is submitted except one smoke job
+Status: **plan, code and smoke done** (2026-11-25), committed before any GPU job of it. Nothing is submitted except one smoke job
 (8 conditions × 2 start states, see "Smoke"). The test set is never used.
 
 **Question.** The stepped window (cut at 32k to 8k) loses nothing measurable on dev (19 / 18 against 14 / 14). Why can
@@ -150,4 +150,34 @@ they are a run's outputs, on the cluster's scratch.
 
 ## Results
 
-Pending (nothing but the smoke job is submitted).
+### Smoke (job 30485908, 2026-11-25, node5601-c1, 2×B200, 31 min 50 s, completed)
+
+16 start states, 2 per condition, one run. Output of `forgetting_check.py`:
+
+| condition | replayed rounds equal to the record | prompt right after the cut (tokens) | parse failures | generated after the cut | success |
+|---|---|---|---|---|---|
+| full (no cut) | 23/23 | 51175, 32975 | 0 | 13247, 2171 | 1/2 |
+| none | 31/31 | 1653, 1651 | 0 | 11347, 29229 | 1/2 |
+| recent | 28/28 | 1651, 2577 | 0 | 18849, 18030 | 1/2 |
+| reasoning (newest) | 51/51 | 7994, 7994 | 0 | 1754, 1459 | 2/2 |
+| oldest-reasoning | 37/37 | 7994, 7994 | 1 | 173, 24448 | 0/2 |
+| actions | 35/35 | 3025, 2629 | 0 | 8974, 29506 | 1/2 |
+| observations | 29/29 | 7795, 7780 | 0 | 12340, 22420 | 0/2 |
+| history | 14/14 | 5102, 6462 | 0 | 5650, 22288 | 1/2 |
+
+- **Replay is exact**: all 248 replayed rounds reproduce the recorded simulator state; every branch is cut at the
+  recorded round. The cuts have the sizes their conditions name (reasoning conditions fill the 8k to within 6 tokens;
+  `recent` keeps no whole earlier round in both states, so it equals `none` there, as expected from 132 of 207 cuts).
+- **One parse failure** (oldest-reasoning, libero_10 task 6 trial 1000): one round after the cut the model closed its
+  thinking and wrote no action. In the reasoning conditions the kept assistant turns are thinking without their
+  actions, so the context shows turns that end without a json block; this may teach the model to omit the action. It
+  is part of what these conditions do, not a bug, but parse failures per condition are reported as a secondary
+  outcome so that a reasoning-condition loss from format can be told apart from one from content.
+- Success over 2 episodes per condition says nothing (as planned).
+- **Cost**: start-up (Ray, vLLM load and warm-up) took about 24 min of the 32; the rollout 7 min for 222k generated
+  tokens at 16 concurrent episodes, 1.9M tokens per wall-hour on the pair. Generation after the cut averaged 14k
+  tokens here (the 64k spend cap) against 33k in the recorded runs up to 96k. With more concurrent episodes the full
+  batch runs faster than this; at the smoke's rate 30M tokens would take 16 h wall. Estimate: **16 to 32 GPU-hours
+  (8 to 16 h wall on one 2×B200 pair), plus about 0.4 h start-up per job.**
+
+No outcome of the ablation is known yet; the full batch is not submitted.
