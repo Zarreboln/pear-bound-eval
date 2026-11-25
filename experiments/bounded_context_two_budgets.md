@@ -99,5 +99,5 @@ Smaller cumulative budgets and the early stop, scored offline from the same runs
 The window is a soft limit: it applies when the prompt is rebuilt, so one long round can exceed it (reset: 32 of 50
 episodes peaked above 40k tokens, maximum 112k; stepped window: 35 of 50, maximum 149k).
 
-Figure and script: `two_budgets` in the private reproduction repository (not in this one). Runs: `dev_full` (30305795),
+Runs: `dev_full` (30305795),
 `dev_reset32k` (30338447), `dev_step32k_8k` (30338448), `dev_k1_summary_cap16k` (30338449), 2×B200.
