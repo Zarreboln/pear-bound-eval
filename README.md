@@ -17,8 +17,8 @@ This repository contains:
 |---|---|
 | Full-context baseline | Run 9100 (initial states 0–9): 50% success, 35% ended by the token budget. Test set (initial states 10–19): 54% success, 36% ended by the budget. The paper reports 53.2% / 33%. |
 | Failure analysis | Budget failures concentrate on the tasks that place an object into a closed container (tasks 3, 5, 9). The cause is very long reasoning in single rounds. |
-| Method | Implemented in `pear_local/context_loop.py`: reasoning eviction with the last *k* rounds kept, per-round outcome summaries, and a context cap *C*. The per-round reasoning cap is not implemented yet. |
-| Development-set runs | *k* ∈ {0, 1} × with / without summaries: done. See [experiments/](experiments/). |
+| Method | Implemented in `pear_local/context_loop.py`: reasoning eviction with the last *k* rounds kept, per-round outcome summaries, and a context cap *C*. The per-round reasoning cap (`CTX_THINK_CAP`) and the reset and stepped windows (`CTX_CAP_KEEP`) are implemented too. |
+| Development-set runs | *k* ∈ {0, 1} × with / without summaries: done. Reset, stepped window, and *k* = 1 with a reasoning cap, under two budgets: done. See [experiments/](experiments/). |
 | Test-set runs | Full context: done. Method: not run yet. |
 
 ## Setup
