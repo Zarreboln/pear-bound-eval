@@ -1,0 +1,139 @@
+# Experiment: what may a 32k-to-8k context cut forget?
+
+Status: **plan and code** (2026-11-25), committed before any GPU job of it. Nothing is submitted except one smoke job
+(8 conditions × 2 start states, see "Smoke"). The test set is never used.
+
+**Question.** The stepped window (cut at 32k to 8k) loses nothing measurable on dev (19 / 18 against 14 / 14). Why can
+PEAR work from 8k? If a robot's state is re-observable from the newest images, old reasoning is redundant and could
+anchor the model on wrong beliefs. Opposite prediction: where progress is not visible now (e.g. which of two subgoals
+was done, what is inside a closed drawer), cutting loses success. What survives the cut is the only thing that varies;
+cap (32k) and kept length (8k) are the same in every condition.
+
+## An observation from the recorded runs that the design uses
+
+In 207 recorded first cuts of full-context runs on development states (trial >= 1000), the shipped window keeps no
+earlier round at all in 132 cases (64%): an observation is about 620 tokens and the round before the cut is usually a
+long deliberation (median 9.1k reasoning tokens), so nothing older fits in 8k. At its first cut the shipped window behaves like a reset in two thirds of
+cases, which is why reset and the stepped window are not distinguishable (17 against 19 successes on ctx_dev).
+
+## Design: branch from recorded cut points
+
+Every condition replays the same recorded prefix up to the moment the full context first passes 32k tokens, then cuts
+and goes on generating. Its rounds are the recorded texts, played through the simulator (LIBERO is deterministic), so
+two conditions of one branch differ only in what survives the cut and in sampling after it. The full context is run as
+its own branch (no cut), so nothing comes from a different trajectory. Continuations stop at 96k response tokens of the
+episode (`CTX_SPEND_CAP=96000`), which allows about 60k tokens after the cut; in the recorded full-context runs of the 45 states used here, 24
+of their 28 successes come within 96k.
+
+Conditions, and what they keep of the rounds before the cut (next to the fixed prefix and the newest observation):
+
+| condition | settings | asks |
+|---|---|---|
+| Full context | `CTX_SURVIVE=full` | reference on the same branch |
+| Newest observation only | `CTX_SURVIVE=none` | the limit of forgetting: is anything old needed? |
+| Recent rounds (the shipped window) | `CTX_SURVIVE=recent` | the window under study |
+| Newest reasoning | `CTX_SURVIVE=reasoning` | does keeping the model's own recent thinking help or anchor it? |
+| Oldest reasoning | `CTX_SURVIVE=oldest-reasoning` | matched-length control: thinking, but stale |
+| Actions | `CTX_SURVIVE=actions` | a compact record of what was tried, with no observations or thinking |
+| Observations | `CTX_SURVIVE=observations` | what is seen, without what was thought or done |
+| Actions and observations | `CTX_SURVIVE=history` | the rounds without their reasoning |
+
+All are cut to at most 8000 tokens, newest parts first (oldest first for the oldest-reasoning control), within the same
+fixed prefix (system prompt, task, first observation). Reasoning conditions fill what is left by cutting the one part
+that does not fit to the size that does (its end for newest, its start for oldest).
+
+Two confounds are measured, not removed: text tokens and image tokens are not equal content (an
+observation is two images plus the arm-state text), and actions take only about 50 tokens per round, so that condition
+is short at 8k. The kept token counts of each cut are in the run records (`ctx.cuts`). Reasoning-only prompts have no json block
+for old rounds, which is out of the training format. A parse-failure rate is reported per condition as a validity check
+(a condition whose prompts make the model end without an action is not comparable).
+
+## Data
+
+Only development states (trial 1000 and up, `LiberoDevEnv`); no official trials and no ctx_test. ctx_dev is
+not used either: its 50 episodes were picked for being hard, and the window was judged on them.
+
+Branch points: the first recorded run of a start state (A, B, the held-out confirm set, then long 5 and 8) whose
+full context passed 32k. Of 340 recorded episodes, 207 reached the cap, from 162 start states. The primary set keeps
+the 8 tasks where the recorded full-context runs that pass the cap succeed at least 30% of the time, at least 2 of
+them: Long 0, 1, 2, 4, 6, 7 and Goal 2, 6 (45 start states, one branch each). These were chosen by the full-context record only,
+which is run again here, so it favours no condition. Long 3, 5, 8, 9 and Goal 0, 3, 4, 5, 9 are at or
+near zero (0-12%), cannot show a loss, and are left out.
+
+### Progress visibility (fixed, from the BDDL goals, read before any run of this experiment)
+
+Labels by task, in `make_branch_points.py` and `forgetting_states.json`: **hidden** if an In and a Close predicate occur
+together (Long 3, 9: the object ends behind a closed door), **occluded** for an In in an open container or a Turnon (a
+small knob is the only cue: Long 0, 1, 2, 5, 7, 8, Goal 3, 7), **visible** otherwise (On, Open).
+The labels are a property of the task, not of outcomes. A limit of these tasks: nothing is hidden for good. A goal that
+holds ends the episode, so an object behind a closed drawer that still has to be found does not occur. The opposite
+prediction is therefore tested where it can be in LIBERO, not in its sharpest form, and the hidden tasks (Long 3, 9; Goal 3 is open-top drawer, not closed) never
+succeed, so success cannot test the opposite prediction on them at all. Sub-goal progress (which goal predicates hold at
+the end of the continuation) is an exploratory outcome that could, and needs a replay of the recorded actions; it is not
+computed here.
+
+## Primary tests
+
+Two comparisons, two-sided, paired by start state: the difference in success rate between two conditions averaged over
+the state's samples, tested by a sign-flip permutation over states; Holm-corrected over the two (0.025 and 0.05).
+
+1. **Newest observation only against the full context**: is anything from the first 32k needed?
+2. **Newest reasoning against newest observation only**: does keeping recent thinking help or anchor?
+
+Everything else is secondary and reported with its interval, uncorrected, labelled exploratory: every other condition
+against the newest observation only, actions and observations against newest reasoning, newest against oldest reasoning
+(same length), the visibility label as a moderator (25 visible and 20 occluded branch states; hidden: none in the
+primary set). Also: parse failures, generated tokens and rounds per continuation, and the share of actions after the
+cut that repeat one tried before it (within 1 cm and 0.1 rad, exploratory).
+
+## Power and cost
+
+45 start states; S = 3 samples per condition for four conditions (full, newest observation, newest reasoning, recent),
+2 for the other four: 45 × (4·3 + 4·2) = 900 continuations. Base success in the simulation is 0.55 (24 of 45 of the
+recorded full-context runs of these states succeed within 96k). `forgetting_power.py` (400 simulations, two assumed
+spreads each of the states' base rates and of the true effects over states):
+
+| S | alpha | 10 points | 15 points | 20 points | 25 points |
+|---|---|---|---|---|---|
+| 2 | 0.05 | 0.21-0.26 | 0.42-0.53 | 0.71-0.77 | 0.89-0.93 |
+| 3 | 0.05 | 0.30-0.38 | 0.62-0.73 | 0.85-0.95 | 0.97-0.99 |
+| 3 | 0.025 (Holm, first) | 0.19-0.29 | 0.48-0.61 | 0.78-0.89 | 0.94-0.98 |
+| 4 | 0.05 | 0.38-0.51 | 0.75-0.85 | 0.94-0.98 | 0.99-1.00 |
+
+**A true difference under about 20 points will probably be missed.** The earlier dev gap (19 against 14 of 50: 10
+points) is inside that range, so this design cannot decide it; it separates only large effects. A non-significant
+difference is not evidence that two conditions are equal: equivalence is claimed only if the 95% bootstrap interval of
+the difference lies within ±15 points, and an inconclusive result is reported as such. More start states would help
+more than more samples, and need new full-context prefix runs, which are not part of this plan.
+Conclusions the result can support: (a) the newest-observation condition close to full, and above it or not, says whether
+old context carries anything for the tasks tried; (b) the reasoning conditions say whether thinking text helps or
+anchors; (c) the matched-length controls say whether the effect is about the text's content or its presence.
+
+GPU estimate: recorded runs generate 1.16M (full context) to 1.93M (window) tokens per GPU-hour on 2×B200. The recorded
+full-context continuations of these 45 states add 33k response tokens on average up to the 96k limit, so 900 of them are
+about 30M tokens, 16 to 26 GPU-hours (8 to 13 h wall on one 2×B200 pair), at most 3 h per condition, so each condition is
+one job of at most 6 h that can resume. The replayed prefixes are not generated. The smoke job will refine the number.
+**The full batch is not submitted.**
+
+## Smoke
+
+One job, at most 1 h, 2×B200: 16 of the primary start states (2 per condition, different states), all eight conditions
+in one run through `CTX_REPLAY` with a survive value per entry, `CTX_SPEND_CAP=64000`. It checks: the replayed rounds
+reproduce the recorded simulator states (executed steps, outcome, arm pose) for every round; the recorded prompt length
+at the cut is close to the replayed one; every condition's cut has the size and parts it names; parse failures; token
+throughput. Two episodes per condition say nothing about success.
+
+## Files and running
+
+```bash
+python make_branch_points.py <out> <dumps>                     # branches.json and states.json (the list in the repo)
+python forgetting_test.py <model> <dump> <base context_loop>   # CPU, Slurm
+python forgetting_check.py <smoke run dir>                     # replay fidelity, cuts, parse failures
+```
+`forgetting_states.json` holds the 162 branch states with their visibility, run and cut round (no texts), so the list is
+fixed; `forgetting_power.py` is the power simulation. The recorded texts (branches.json) stay out of the repository:
+they are a run's outputs, on the cluster's scratch.
+
+## Results
+
+Pending (nothing but the smoke job is submitted).
