@@ -14,7 +14,8 @@ cap (32k) and kept length (8k) are the same in every condition.
 In 207 recorded first cuts of full-context runs on development states (trial >= 1000), the shipped window keeps no
 earlier round at all in 132 cases (64%): an observation is about 620 tokens and the round before the cut is usually a
 long deliberation (median 9.1k reasoning tokens), so nothing older fits in 8k. At its first cut the shipped window behaves like a reset in two thirds of
-cases, which is why reset and the stepped window are not distinguishable (17 against 19 successes on ctx_dev).
+cases, which fits reset and the stepped window being indistinguishable on ctx_dev (17 and 19
+successes). The count is from recorded token lengths, not from rebuilt prompts.
 
 ## Design: branch from recorded cut points
 
@@ -57,17 +58,30 @@ Branch points: the first recorded run of a start state (A, B, the held-out confi
 full context passed 32k. Of 340 recorded episodes, 207 reached the cap, from 162 start states. The primary set keeps
 the 8 tasks where the recorded full-context runs that pass the cap succeed at least 30% of the time, at least 2 of
 them: Long 0, 1, 2, 4, 6, 7 and Goal 2, 6 (45 start states, one branch each). These were chosen by the full-context record only,
-which is run again here, so it favours no condition. Long 3, 5, 8, 9 and Goal 0, 3, 4, 5, 9 are at or
+which is run again here, and every condition gets the same states. Because
+the tasks were chosen by full-context success, its recorded rate is optimistic; the fresh full-context branch is the
+reference, not the recorded rate. The states include 18 from the trials 1005-1009 that an earlier early-stop check held
+out; nothing is tuned here. Long 3, 5, 8, 9 and Goal 0, 3, 4, 5, 9 are at or
 near zero (0-12%), cannot show a loss, and are left out.
 
-### Progress visibility (fixed, from the BDDL goals, read before any run of this experiment)
+### What was known when this was fixed
+
+Nothing of this experiment had run: no outcome of any ablation condition exists. The **full-context** records were open.
+Per-task full-context success was seen before the visibility rule was written, and the rule was revised once after it:
+Goal 3 went from hidden to occluded (its goal has no Close), Long 8 and Goal 7 from visible to occluded (Turnon), to
+apply one rule everywhere. The labels are therefore blind to the ablation's outcomes, but not to full-context outcomes.
+The 30% task threshold, the 96k limit and the power simulation's base rate were also chosen after seeing those records.
+The primary tests were cut from three to two after the power calculation: the third, actions and observations against
+newest reasoning, became secondary.
+
+### Progress visibility (from the BDDL goals)
 
 Labels by task, in `make_branch_points.py` and `forgetting_states.json`: **hidden** if an In and a Close predicate occur
 together (Long 3, 9: the object ends behind a closed door), **occluded** for an In in an open container or a Turnon (a
 small knob is the only cue: Long 0, 1, 2, 5, 7, 8, Goal 3, 7), **visible** otherwise (On, Open).
-The labels are a property of the task, not of outcomes. A limit of these tasks: nothing is hidden for good. A goal that
-holds ends the episode, so an object behind a closed drawer that still has to be found does not occur. The opposite
-prediction is therefore tested where it can be in LIBERO, not in its sharpest form, and the hidden tasks (Long 3, 9; Goal 3 is open-top drawer, not closed) never
+The rule reads the goals only, so anyone can re-derive the labels. A limit of these tasks: nothing is hidden for good. A goal that
+holds ends the episode, so a correct solution never has to remember what is behind a closed door. The opposite
+prediction is therefore tested where it can be in LIBERO, not in its sharpest form, and the hidden tasks (Long 3, 9) never
 succeed, so success cannot test the opposite prediction on them at all. Sub-goal progress (which goal predicates hold at
 the end of the continuation) is an exploratory outcome that could, and needs a replay of the recorded actions; it is not
 computed here.
@@ -111,8 +125,8 @@ anchors; (c) the matched-length controls say whether the effect is about the tex
 
 GPU estimate: recorded runs generate 1.16M (full context) to 1.93M (window) tokens per GPU-hour on 2×B200. The recorded
 full-context continuations of these 45 states add 33k response tokens on average up to the 96k limit, so 900 of them are
-about 30M tokens, 16 to 26 GPU-hours (8 to 13 h wall on one 2×B200 pair), at most 3 h per condition, so each condition is
-one job of at most 6 h that can resume. The replayed prefixes are not generated. The smoke job will refine the number.
+about 30M tokens, 16 to 26 GPU-hours (8 to 13 h wall on one 2×B200 pair), about 1 to 2 h per condition, plus start-up
+(conditions with several samples cannot resume: the resume tool keeps one record per episode). The replayed prefixes are not generated. The smoke job will refine the number.
 **The full batch is not submitted.**
 
 ## Smoke

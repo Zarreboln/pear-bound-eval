@@ -21,12 +21,13 @@ import sys
 CAP, MIN_SUCCESS, MIN_POINTS = 32_000, 0.3, 2
 REMINDER = "The current camera frames follow. End your response with one json block containing the next action."
 SPLIT = re.compile(r"\nuser\n(.*?)\n\n" + re.escape(REMINDER) + r"\[agentview\]\[wrist\]\nassistant\n<think>\n", re.S)
-# how a task's progress shows in the newest images, by its bddl goal (fixed before any run, never by outcome):
+# how a task's progress shows in the newest images, by its bddl goal (blind to the ablation, not to
+# the full-context records; see experiments/window_forgetting.md):
 #   hidden     the goal has an In(...) together with a Close(...): the object ends behind the door or drawer
 #   occluded   otherwise, an In(...) an open container, or a Turnon(...) (a small knob is the only cue)
 #   visible    otherwise (On, Open)
-# No goal of these suites hides progress for good: the episode ends as soon as the whole goal holds, so contents that
-# are behind a closed door and still needed do not occur. Hidden is the nearest there is.
+# A correct solution never has to remember what is behind a closed door: the episode ends as soon as the whole goal
+# holds. Hidden is the nearest there is.
 _OCCLUDED = {("libero_10", t) for t in (0, 1, 2, 5, 7, 8)} | {("libero_goal", t) for t in (3, 7)}
 _HIDDEN = {("libero_10", 3), ("libero_10", 9)}
 VISIBILITY = {(suite, t): "hidden" if (suite, t) in _HIDDEN else "occluded" if (suite, t) in _OCCLUDED else "visible"

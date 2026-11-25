@@ -1,9 +1,9 @@
 """Power of the forgetting ablation: a paired difference in success rate over start states, sign-flip test.
 
-    python forgetting_power.py [--states 45] [--samples 3] [--heterogeneity 0.05] [--alpha 0.05]
-Simulates, per start state, a base success probability p (mean 0.55: the recorded full context succeeds in 24 of 45 within 96k; spread by `--base-sd`), each condition's
-own shift, S samples per condition, and a two-sided sign-flip test over states. Prints the power for several
-true average differences and the 80% minimum detectable difference. The spread is not fitted: the range over the
+    python forgetting_power.py [--states 45] [--samples 3] [--alpha 0.05] [--sims 400]
+Simulates, per start state, a base success probability (normal, clipped, mean 0.55: the recorded full context succeeds
+in 24 of 45 within 96k) and a true effect, S samples per condition, and a two-sided sign-flip test over states. Prints the power for several
+true average losses. The spread is not fitted: the range over the
 table shows how much it matters.
 """
 import argparse
@@ -12,7 +12,7 @@ import numpy as np
 
 
 def power(diff, states, samples, sd_between, sd_effect, alpha, sims, rng, perms=400):
-    """sd_effect: SD over states of the true per-state effect; sd_between: base p spread (Beta)."""
+    """sd_effect: SD over states of the true per-state effect; sd_between: SD over states of the base success probability."""
     reject = 0
     for _ in range(sims):
         base = np.clip(rng.normal(0.55, sd_between, states), 0.02, 0.98)
