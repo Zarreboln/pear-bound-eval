@@ -44,7 +44,7 @@ fixed prefix (system prompt, task, first observation). Reasoning conditions fill
 that does not fit to the size that does (its end for newest, its start for oldest).
 
 Two confounds are measured, not removed: text tokens and image tokens are not equal content (an
-observation is two images plus the arm-state text), and actions take only about 50 tokens per round, so that condition
+observation is two images plus the arm-state text), and actions take only about 65 tokens per round, so that condition
 is short at 8k. The kept token counts of each cut are in the run records (`ctx.cuts`). Reasoning-only prompts have no json block
 for old rounds, which is out of the training format. A parse-failure rate is reported per condition as a validity check
 (a condition whose prompts make the model end without an action is not comparable).
