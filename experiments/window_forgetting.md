@@ -1,7 +1,7 @@
 # Experiment: what may a 32k-to-8k context cut forget?
 
-Status: **plan, code and smoke done** (2026-11-25), committed before any GPU job of it. Nothing is submitted except one smoke job
-(8 conditions × 2 start states, see "Smoke"). The test set is never used.
+Status: **done** (2026-11-29). Plan and code committed before any GPU job of it; one smoke job, then the full batch
+(see "Results"). The test set is never used.
 
 **Question.** The stepped window (cut at 32k to 8k) loses nothing measurable on dev (19 / 18 against 14 / 14). Why can
 PEAR work from 8k? If a robot's state is re-observable from the newest images, old reasoning is redundant and could
@@ -180,4 +180,72 @@ they are a run's outputs, on the cluster's scratch.
   batch runs faster than this; at the smoke's rate 30M tokens would take 16 h wall. Estimate: **16 to 32 GPU-hours
   (8 to 16 h wall on one 2×B200 pair), plus about 0.4 h start-up per job.**
 
-No outcome of the ablation is known yet; the full batch is not submitted.
+### Full batch (jobs 30877061-30877070, 2026-11-28/29, eight 2×B200 jobs, 8.4 h of jobs, about 17 GPU-hours)
+
+![window forgetting](figures/window_forgetting.png)
+
+Legend: `figures/window_forgetting.legend.md`. Numbers: `window_forgetting_results.json` (from
+`forgetting_analyze.py`; figure from `forgetting_figure.py`). 45 start states, 900 continuations, every one with the
+expected count (135 or 90 per condition); all replayed rounds equal the record (2037/2037 per three-sample condition,
+1358/1358 per two-sample one).
+
+**Conclusion.** After the cut, the model needs what it **sees** more than what it **thought**. Dropping
+everything before the newest observation costs a little or nothing measurable (−5 points, not significant,
+inconclusive); the shipped window equals full context within ±15 points (−1.5). Keeping the model's own recent
+thinking instead is the worst condition (42% against 58% full context), and it fails mostly by running out of tokens,
+not only through format: the hypothesis that old reasoning is redundant and may anchor gets support, not proof, since the
+primary test of it falls short after Holm correction.
+
+| condition | success (mean over states) | step limit | token budget | no action | generated after the cut |
+|---|---|---|---|---|---|
+| full context | 57.8% | 3 | 54 | 0 | 33k |
+| recent rounds (window) | 56.3% | 6 | 53 | 0 | 39k |
+| newest observation only | 52.6% | 9 | 55 | 0 | 41k |
+| observations | 61.1% | 0 | 35 | 0 | 35k |
+| actions + observations | 53.3% | 6 | 29 | 7 | 36k |
+| actions | 52.2% | 4 | 38 | 1 | 41k |
+| oldest reasoning | 51.1% | 3 | 33 | 8 | 38k |
+| newest reasoning | 42.2% | 1 | 66 | 11 | 39k |
+
+Counts are continuations (135 for the first three and newest reasoning, 90 for the others).
+
+Primary tests (paired over 45 states, sign-flip permutation, Holm over the two):
+
+1. Newest observation only − full context: **−5.2 points** [−17.8, +7.4], p = 0.50 (Holm 0.50); 10 states better,
+   14 worse. Not significant, and the interval is wider than ±15, so equivalence is not shown either.
+2. Newest reasoning − newest observation only: **−10.4 points** [−20.7, −0.7], p = 0.070 (Holm 0.14); 8 better,
+   14 worse. Not significant after correction.
+
+Exploratory (uncorrected): newest reasoning − full context −15.6 [−25.9, −5.9], p = 0.005; recent rounds − full
+−1.5 [−12.6, +9.6], p = 0.90 (within ±15: equivalent at that margin); observations − full +3.3 [−6.3, +13.3]
+(within ±15); actions + observations − newest reasoning +11.1 [0.0, +22.2], p = 0.066; newest − oldest reasoning
+(same length) −8.9 [−20.7, +3.0], p = 0.17; actions − newest observation −0.4; oldest reasoning − newest
+observation −1.5. Excluding continuations that ended without an action, newest reasoning still succeeds in 46% of the
+rest against 53% for newest observation only, so the format problem (kept thinking without its actions) explains only
+part of the loss; the rest is more continuations exhausting the token budget (66 of 135 against 55).
+By visibility (exploratory, 25 visible and 20 occluded states): newest observation − full −9.3 on visible and 0.0 on
+occluded states; newest reasoning − newest observation −5.3 on visible and −16.7 on occluded. The opposite prediction
+(cutting hurts where progress is not visible) is not supported by these labels; the hidden tasks could not be tested.
+
+Example episodes (figure, D):
+- **Long 2 · 1005** (turn on the stove, put the moka pot on it): the newest-reasoning branches start from a thinking
+  text cut mid-argument ("…the true center might be outside the frame at the upper left. The knob at (60,90) is
+  near…") and keep re-deriving where the knob is, until the token budget ends all three. The newest-observation
+  branches re-read the scene ("in the agentview, the stove is now glowing red") and two of three succeed.
+- **Long 4 · 1004** (white mug on the right plate, yellow-and-white mug on the left): without old observations the
+  model cannot tell from the current image whether the first mug is placed ("the yellow-and-white mug is already…
+  no, actually…") and all three newest-observation branches fail; full context recalls its own earlier step ("when
+  placing the yellow mug, it stopped at about 9.6") and all three succeed, as do both observations branches. This is
+  the opposite prediction at the level of one state.
+- **Long 7 · 1002**: full context 0 of 3, newest observation 2 of 3, observations 2 of 2: here the old context hurts.
+
+**What it says about the test-set gap.** On ctx_test the window lost 10 points to full context, with many more
+episodes at the 520-step limit. On these dev branches, from the same trajectory up to the cut, the window is within
+1.5 points of full context and step-limit endings are rare in every condition (3 to 9 of 135); most failures are the
+96k token budget. So the test-set loss is not reproduced here as a loss at the first cut. It may come from later cuts,
+from where the first cut falls, or from the harder test tasks; this experiment branches only at the first cut and
+from tasks where full context succeeds at least 30%.
+
+Limits: 45 states, power about 80% for 20 points only (see "Power and cost"); full-context outcomes were seen
+before the labels and the task threshold were fixed; the 96k token budget truncates long continuations equally for
+every condition; repeated actions after the cut (planned, exploratory) were not computed.
