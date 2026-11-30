@@ -1,6 +1,6 @@
 # Experiment: a window that keeps observations, on the development set
 
-Status: **plan** (2026-11-29). Written and committed before any job of it.
+Status: **done** (2026-11-30). Everything up to "Results" was written and committed (bcbd44b) before any job of it.
 
 **Question.** When the context passes 32k tokens, is it better to keep the newest observations (images and arm state)
 than the newest whole rounds, over a whole episode with repeated cuts?
@@ -67,4 +67,37 @@ Same plan as [test_stepped_window.md](test_stepped_window.md), against the fresh
 
 ## Results
 
-Not run yet.
+Written 2026-11-30. Smoke: job 30994878 (2 episodes, cut 8k to 4k; it reached its 1 h limit with one episode done: 30
+cuts, each keeping 2 or 3 observations and at most 3,498 tokens, no prompt over 8k, no prefix mismatch, no round without
+an action). Run: job 31009007, `dev_obs32k_8k`, 3 h 48 min, completed, no restarts, no prefix mismatch.
+
+| | full context | stepped (rounds) | observations |
+|---|---|---|---|
+| success, visible-context rule | 14 | 19 | 17 |
+| success, cumulative 256k | 14 | 18 | 16 |
+| ends under the visible rule: step limit / budget | 6 / 30 | 31 / 0 | 32 / 1 |
+| mean environment steps | 306 | 434 | 440 |
+| mean reasoning per round (mean over episodes) | 6.3k | 6.2k | 7.3k |
+| mean / max peak KV per session (GiB) | 11.48 / 15.69 | 3.30 / 9.11 | 3.46 / 8.19 |
+| generated per episode, visible / cumulative | | | 338k / 160k |
+
+Paired, observations window against each reference (exact McNemar, bootstrap 95% CI):
+
+| | visible-context rule | cumulative 256k |
+|---|---|---|
+| against full context | +6 points [-8, +20]; gained 8, lost 5; p = 0.58 | +4 [-10, +18]; gained 8, lost 6; p = 0.79 |
+| against the stepped window | -4 points [-18, +10]; gained 6, lost 8; p = 0.79 | -4 [-18, +10]; gained 5, lost 7; p = 0.77 |
+
+**Decision rule.** 17 and 16 successes are below 19 and 18: **the observations window does not go to the test set.**
+This is a development result only.
+
+**Conclusion.** Keeping observations instead of whole rounds does not change the window's failure mode: it ends 32 of
+50 episodes at the 520-step limit (stepped window 31, full context 6), takes as many steps (440 against 434), and
+reasons a little longer per round. Its success is between the full context and the stepped window and differs from
+neither (all p above 0.5). Memory is the same as the stepped window. The ablation's lead for observations at the first
+cut (exploratory, +3 points over full context) is not seen over whole episodes with repeated cuts. What the window
+loses is not restored by keeping earlier images; whatever makes windowed episodes run to the step limit is not what
+this choice of survivors controls.
+
+Figure: `dev_observations` (success under both budgets, end reasons, steps, reasoning per round, peak KV, two example
+episodes chosen by a fixed rule).
