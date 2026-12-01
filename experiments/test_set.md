@@ -41,8 +41,8 @@ McNemar test.
 | *k* = 1, no summary | 4.86 / 15.69 | 266k | 0.95M | 6,060 | 43.5 | 68.8% |
 | *k* = 0, summary | 4.93 / 14.03 | 417k | 2.45M | 11,104 | 37.3 | 95.6% |
 | *k* = 0, no summary | 3.27 / 7.98 | 241k | 2.19M | 6,611 | 36.1 | 95.6% |
-| Self-management, PEAR only | 4.02 / 15.69 | 246k | 0.50M | 6,318 | 38.6 | ≈ 67% |
-| Self-management, PEAR + manager | 4.02 / 15.69 | 475k | 0.96M | 12,273 | 38.6 | ≈ 48% |
+| Self-management, PEAR only | 4.02 / 15.69 | 246k | 0.50M | 6,318 | 38.6 | ≈ 65% |
+| Self-management, PEAR + manager | 4.02 / 15.69 | 475k | 0.96M | 12,273 | 38.6 | ≈ 47% |
 
 - **Peak KV cache** is computed from the peak context length (64 KiB per token).
 - **Tokens per round** is the reasoning per round; for "PEAR + manager" it is everything PEAR and the manager generate
@@ -50,8 +50,9 @@ McNemar test.
 - **Ideal prefix reuse**: for every round after the first, the longest common prefix of its prompt with the previous
   round's prompt and response, divided by its prompt length, summed over all rounds (token-weighted); computed with
   [`ideal_reuse.py`](../pear_local/ideal_reuse.py). For self-management it is estimated from the per-round edit flags:
-  the manager rewrites the context in 21% of rounds, and a rewritten round reuses only the system prompt and the first
-  observation. "PEAR + manager" also counts the manager's prompts.
+  in a round the manager left alone, the previous observation's two images become a text placeholder (the prompt grows
+  by exactly the previous round's tokens + 620 − 521), so the prefix is reused up to those images; the manager rewrites
+  the context in 21% of rounds, and a rewritten round reuses only the system prompt and the first observation. "PEAR + manager" also counts the manager's prompts.
 - Self-management: the manager is called 1.15 times per round and reads 766k prompt tokens per episode.
 
 ## Development set: self-management
@@ -61,8 +62,8 @@ The rows for reasoning eviction are on [k_and_summary.md](k_and_summary.md).
 | condition | success rate | Δ vs. full context | McNemar *p* | peak KV cache, mean (GiB) | generated tokens per episode | generated tokens per success | ideal prefix reuse |
 |---|---|---|---|---|---|---|---|
 | **Full context** | **30.0% [18, 44]** | – | – | **12.30** | **183k** | **0.61M** | **99.2%** |
-| Self-management, PEAR only | 40.0% [26, 54] | +10.0 [−2, +22] | 0.23 | 4.28 | 296k | 0.74M | ≈ 64% |
-| Self-management, PEAR + manager | | | | | 581k | 1.45M | ≈ 46% |
+| Self-management, PEAR only | 40.0% [26, 54] | +10.0 [−2, +22] | 0.23 | 4.28 | 296k | 0.74M | ≈ 62% |
+| Self-management, PEAR + manager | | | | | 581k | 1.45M | ≈ 44% |
 
 ## Findings
 
@@ -73,7 +74,7 @@ The rows for reasoning eviction are on [k_and_summary.md](k_and_summary.md).
    points lower on the test set; neither difference is significant.
 3. **Bounding the context trades memory for compute.** Every condition lowers the mean peak KV cache by 28–60%, but
    each generates 2–4× the tokens of the full context: the policy re-derives what it no longer sees, and the
-   self-management manager runs every round. Prefix reuse also drops, from 99% to 48–69%, except for *k* = 0, whose
+   self-management manager runs every round. Prefix reuse also drops, from 99% to 47–69%, except for *k* = 0, whose
    edit sits right after the previous prompt.
 4. **The development set favors these methods.** Full context solves 30% of the development episodes but 54% of the
    test episodes. Conditions that looked even or better on the development set fall behind on the test set, so test-set
