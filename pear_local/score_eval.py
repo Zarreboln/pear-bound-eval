@@ -82,6 +82,21 @@ def summary(rows, rng):
     print(f"generated mean {mean(gen):,.0f} tokens | reasoning/round {per_round(es):,.0f} "
           f"(container tasks {per_round([e for e in es if e['task'] in CONTAINER_TASKS]):,.0f}) | "
           f"rounds mean {mean([e['rounds'] for e in es]):.1f}, steps mean {mean([e['steps'] for e in es]):.0f}")
+    print(f"generated per success {sum(gen) / max(1, sum(succ)):,.0f} tokens")
+    if all("cum_context" in e for e in es):  # logged per round from the closed-loop runs on
+        cum = [e["cum_context"] for e in es]
+        print(f"cumulative context (summed over every round of an episode) mean {mean(cum):,.0f} | per success "
+              f"{sum(cum) / max(1, sum(succ)):,.0f} tokens")
+    if all("mgr_generated" in e for e in es):  # closed-loop manager runs
+        mg, mp = [e["mgr_generated"] for e in es], [e["mgr_prompt"] for e in es]
+        rounds = sum(e["mgr_rounds"] for e in es)
+        print(f"manager generated mean {mean(mg):,.0f} | manager prompt mean {mean(mp):,.0f} tokens | "
+              f"PEAR + manager generated mean {mean([g + m for g, m in zip(gen, mg)]):,.0f}, per success "
+              f"{(sum(gen) + sum(mg)) / max(1, sum(succ)):,.0f}")
+        print(f"manager calls/round {sum(e['mgr_calls'] for e in es) / max(1, rounds):.2f} | rounds edited "
+              f"{sum(e['mgr_edit_rounds'] for e in es) / max(1, rounds):.1%} | over budget after managing "
+              f"{sum(e['mgr_over_budget_rounds'] for e in es) / max(1, rounds):.1%} | call errors "
+              f"{sum(e['mgr_errors'] for e in es)}")
 
 
 def paired(rows, ref, rng):

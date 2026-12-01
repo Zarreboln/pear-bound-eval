@@ -6,6 +6,7 @@ reasoning (<think> ... </think>), action (the json block), observation text (sta
 images (2 frames per observation x 256 tokens: model_image_tokens(512, 512) of the model file), template (the rest).
 """
 import ast
+import glob
 import json
 import os
 import re
@@ -22,7 +23,8 @@ tok = AutoTokenizer.from_pretrained(model)
 n = lambda s: len(tok(s, add_special_tokens=False).input_ids)
 
 ends = {}
-for line in open(os.path.join(run, "train.log"), errors="ignore"):
+# train.log, and the train_from_<run>.log of runs folded into this one (consolidate_runs.py)
+for line in (l for f in sorted(glob.glob(os.path.join(run, "train*.log"))) for l in open(f, errors="ignore")):
     m = re.search(r"EPISODE_END (\{.*\})", line)
     if m:
         rec = ast.literal_eval(m.group(1))
@@ -55,6 +57,14 @@ for line in open(os.path.join(run, "val_dumps", "eval_0.jsonl")):
         **c, "uid": r["uid"], "episode_uid": ep["uid"],
         **({"peak_context_tokens": ctx["peak"], "generated": sum(ctx["generated"]), "gen_capped": ctx["gen_capped"],
             "evicted_rounds": ctx["evicted_rounds"]} if ctx else {}),
+        **({"cum_context": sum(ctx["context"])} if ctx and "context" in ctx else {}),
+        # closed-loop manager (CTX_MANAGER): its own tokens per episode, kept apart from PEAR's action rounds
+        **({"mgr_prompt": sum(ctx["mgr_prompt"]), "mgr_generated": sum(ctx["mgr_generated"]),
+            "mgr_calls": sum(len(m["turns"]) for m in ctx["mgr_log"]),
+            "mgr_edit_rounds": sum(any(t.get("changed") for t in m["turns"]) for m in ctx["mgr_log"]),
+            "mgr_over_budget_rounds": sum(bool(m.get("over_budget")) for m in ctx["mgr_log"]),
+            "mgr_errors": sum("error" in t for m in ctx["mgr_log"] for t in m["turns"]),
+            "mgr_rounds": len(ctx["mgr_log"])} if ctx and ctx.get("manager") else {}),
     })
 
 rows.sort(key=lambda x: (x["task"], x["trial"]))

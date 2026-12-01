@@ -11,7 +11,7 @@ This repository contains:
 - one page per experiment in [`experiments/`](experiments/);
 - the scoring script used to compare conditions.
 
-## Status (2026-11-22)
+## Status (2026-12-01)
 
 | item | status |
 |---|---|
@@ -19,7 +19,7 @@ This repository contains:
 | Failure analysis | Budget failures concentrate on the tasks that place an object into a closed container (tasks 3, 5, 9). The cause is very long reasoning in single rounds. |
 | Method | Implemented in `pear_local/context_loop.py`: reasoning eviction with the last *k* rounds kept, per-round outcome summaries, and a context cap *C*. The per-round reasoning cap is not implemented yet. |
 | Development-set runs | *k* ∈ {0, 1} × with / without summaries: done. See [experiments/](experiments/). |
-| Test-set runs | Full context: done. Method: not run yet. |
+| Test-set runs | Full context, *k* ∈ {0, 1} × with / without summaries, and self-management: done. See [experiments/test_set.md](experiments/test_set.md). |
 
 ## Setup
 
@@ -139,8 +139,14 @@ context length at every rebuild. [`analyze_run.py`](pear_local/analyze_run.py) r
 | condition | success rate | ended by budget | peak KV cache, mean / max (GiB) | generated tokens per episode | data |
 |---|---|---|---|---|---|
 | Full context (job 9456) | 54.0% [44, 64] | 36% | 8.19 / 15.68 | 116k | [`results/test_full_9456/`](results/test_full_9456/) |
+| *k* = 1, summary | 42.0% [32, 52] | 17% | 5.93 / 15.69 | 350k | [`results/test_k1_summary/`](results/test_k1_summary/) |
+| *k* = 1, no summary | 28.0% [19, 37] | 4% | 4.86 / 15.69 | 266k | [`results/test_k1_nosummary/`](results/test_k1_nosummary/) |
+| *k* = 0, summary | 17.0% [10, 25] | 9% | 4.93 / 14.03 | 417k | [`results/test_k0_summary/`](results/test_k0_summary/) |
+| *k* = 0, no summary | 11.0% [5, 17] | 0% | 3.27 / 7.98 | 241k | [`results/test_k0_nosummary/`](results/test_k0_nosummary/) |
+| Self-management | 49.0% [39, 59] | 11% | 4.02 / 15.69 | 475k (PEAR + manager) | [`results/test_self/`](results/test_self/) |
 
-The run took 2 h 21 min on 8×H100 (18.8 GPU-hours).
+The full-context run took 2 h 21 min on 8×H100 (18.8 GPU-hours). Paired comparisons, efficiency and findings for the
+other conditions: [experiments/test_set.md](experiments/test_set.md).
 
 ## Next steps
 
