@@ -39,16 +39,20 @@ summary: 1; *k* = 1 with summary: 10).
 
 ## Efficiency
 
-| condition | peak KV cache, mean / max (GiB) | generated tokens per episode | generated tokens per success | reasoning tokens per round | prefix-cache hit rate |
+| condition | peak KV cache, mean / max (GiB) | generated tokens per episode | generated tokens per success | reasoning tokens per round | ideal prefix reuse |
 |---|---|---|---|---|---|
-| Full context | 12.30 / 15.68 | 183k | 0.61M | 6,159 | 91% |
-| *k* = 0, no summary | 3.71 / 9.41 | 313k | 7.83M | 8,674 | 94% |
-| *k* = 0, summary | 5.83 / 13.53 | 604k | 30.2M | 17,863 | 90% |
-| *k* = 1, no summary | 6.30 / 15.69 | 387k | 1.93M | 8,291 | 54% |
-| *k* = 1, summary | 7.93 / 15.69 | 473k | 1.69M | 13,012 | 46% |
+| Full context | 12.30 / 15.68 | 183k | 0.61M | 6,159 | 99.2% |
+| *k* = 0, no summary | 3.71 / 9.41 | 313k | 7.83M | 8,674 | 95.6% |
+| *k* = 0, summary | 5.83 / 13.53 | 604k | 30.2M | 17,863 | 95.1% |
+| *k* = 1, no summary | 6.30 / 15.69 | 387k | 1.93M | 8,291 | 64.5% |
+| *k* = 1, summary | 7.93 / 15.69 | 473k | 1.69M | 13,012 | 51.5% |
 
 - **Peak KV cache** is computed from the peak context length (64 KiB per token).
-- **Prefix-cache hit rate** is vLLM's own metric, averaged over its 10-second samples (not token-weighted).
+- **Ideal prefix reuse**: for every round after the first, the longest common prefix of its prompt with the previous
+  round's prompt and response, divided by its prompt length, summed over all rounds of all episodes (token-weighted).
+  It is the share of each prompt that a perfect prefix cache could reuse, so it does not depend on the server's state
+  (preemption, restarts, other jobs on the same engine). Computed with
+  [`ideal_reuse.py`](../pear_local/ideal_reuse.py) from the per-round lengths in each episode's `ctx` record.
 
 ## Findings
 
@@ -62,7 +66,8 @@ summary: 1; *k* = 1 with summary: 10).
    so they run longer, and some reach the 1M cap. The method currently trades memory for compute; the per-round reasoning cap is meant to
    address this.
 4. **Evicting reasoning lowers prefix-cache reuse.** With *k* = 1, each eviction edits the middle of the context, so
-   everything after it is recomputed, and the hit rate falls from 91% to about 50%.
+   everything after it is recomputed, and the ideal prefix reuse falls from 99% to 52–65%. With *k* = 0 the edit is
+   at the end of the context, right after the previous prompt, so reuse stays at about 95%.
 
 ## Data and logs
 
