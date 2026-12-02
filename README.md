@@ -10,16 +10,14 @@ Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learni
 
 ## Findings
 
-- **Early stop gives the best trade-off.** Ending an episode after two rounds of ≥ 16k reasoning keeps 56 of 59 test
-  successes (not significant, *p* = 0.25) with half the generated tokens and 71% fewer KV reads.
-- **Bounding the context saves memory, not success.** The 64k → 16k stepped window and the 32k reset lower peak KV
-  memory by 43% and 62% without a significant loss on the test set (−5 and −9 successes, *p* = 0.38 and 0.11); smaller
-  windows lose significantly (16k → 4k: −14, *p* = 0.004). The policy re-derives what it forgot, so every window
-  generates about twice the tokens.
-- **Self-management is the best on hard episodes but does not hold up.** It solves 20 of 50 hard dev episodes (full
-  context: 14) and halves peak KV, but on the test set it loses 10 successes (*p* = 0.06) and, with the manager's own
-  calls, costs 64% more KV reads. Dropping old reasoning loses up to 48 test successes.
-- **Failures come from a lack of spatial ability.** Given object positions, Long task 8 goes from 4 to 21 of 25.
+- **Stopping early beats remembering less.** Ending episodes stuck in long reasoning keeps nearly every success and
+  cuts KV reads by 71%.
+- **Bounded context saves memory, not success.** A reset or a large stepped window cuts peak KV by up to 62% at no
+  significant cost, but the policy re-derives what it forgot and generates twice the tokens.
+- **Self-management helps on hard episodes only.** It solves the most hard episodes, but does not hold up on the test
+  set and costs more compute.
+- **The bottleneck is spatial, not memory.** Given object positions, PEAR's failures on a long task drop from 21 of 25
+  to 4.
 
 ## Results
 
