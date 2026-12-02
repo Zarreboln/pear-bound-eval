@@ -1,0 +1,602 @@
+{
+ "0": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0199,
+    "seed": 1000000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0107,
+    "seed": 1000001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0103,
+    "seed": 1000002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0169,
+    "seed": 1000003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.01,
+    "seed": 1000004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0107,
+    "seed": 1000005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0144,
+    "seed": 1000006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.013,
+    "seed": 1000007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0164,
+    "seed": 1000008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.012,
+    "seed": 1000009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "1": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0107,
+    "seed": 1001000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0107,
+    "seed": 1001001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0153,
+    "seed": 1001002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0158,
+    "seed": 1001003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.011,
+    "seed": 1001004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0183,
+    "seed": 1001005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0145,
+    "seed": 1001006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0141,
+    "seed": 1001007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0147,
+    "seed": 1001008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0143,
+    "seed": 1001009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "2": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0108,
+    "seed": 1002000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0115,
+    "seed": 1002001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0112,
+    "seed": 1002002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0133,
+    "seed": 1002003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0118,
+    "seed": 1002004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.014,
+    "seed": 1002005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0126,
+    "seed": 1002006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0129,
+    "seed": 1002007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0149,
+    "seed": 1002008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.017,
+    "seed": 1002009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "3": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0161,
+    "seed": 1003000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.015,
+    "seed": 1003001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0146,
+    "seed": 1003002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.013,
+    "seed": 1003003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0164,
+    "seed": 1003004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.016,
+    "seed": 1003005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0092,
+    "seed": 1003006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0138,
+    "seed": 1003007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0156,
+    "seed": 1003008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0116,
+    "seed": 1003009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "4": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0104,
+    "seed": 1004000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.019,
+    "seed": 1004001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0171,
+    "seed": 1004002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0082,
+    "seed": 1004003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0086,
+    "seed": 1004004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0115,
+    "seed": 1004005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0124,
+    "seed": 1004006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0162,
+    "seed": 1004007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0128,
+    "seed": 1004008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0105,
+    "seed": 1004009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "5": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0089,
+    "seed": 1005000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0108,
+    "seed": 1005001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0086,
+    "seed": 1005002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0119,
+    "seed": 1005003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0117,
+    "seed": 1005004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0133,
+    "seed": 1005005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0123,
+    "seed": 1005006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.014,
+    "seed": 1005007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0163,
+    "seed": 1005008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0113,
+    "seed": 1005009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "6": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0136,
+    "seed": 1006000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0133,
+    "seed": 1006001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0134,
+    "seed": 1006002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0133,
+    "seed": 1006003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0149,
+    "seed": 1006004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0134,
+    "seed": 1006005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0094,
+    "seed": 1006006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.013,
+    "seed": 1006007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0152,
+    "seed": 1006008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0103,
+    "seed": 1006009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "7": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0126,
+    "seed": 1007000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0108,
+    "seed": 1007001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0113,
+    "seed": 1007002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0095,
+    "seed": 1007003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.011,
+    "seed": 1007004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0096,
+    "seed": 1007005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0152,
+    "seed": 1007006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0144,
+    "seed": 1007007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0118,
+    "seed": 1007008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0164,
+    "seed": 1007009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "8": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0121,
+    "seed": 1008000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0119,
+    "seed": 1008001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0079,
+    "seed": 1008002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.012,
+    "seed": 1008003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0126,
+    "seed": 1008004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0103,
+    "seed": 1008005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0128,
+    "seed": 1008006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0084,
+    "seed": 1008007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0104,
+    "seed": 1008008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0164,
+    "seed": 1008009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ },
+ "9": {
+  "dim": 79,
+  "kept": [
+   {
+    "nearest_official_m": 0.0162,
+    "seed": 1009000,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0152,
+    "seed": 1009001,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.014,
+    "seed": 1009002,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0139,
+    "seed": 1009003,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0207,
+    "seed": 1009004,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0093,
+    "seed": 1009005,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0159,
+    "seed": 1009006,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0119,
+    "seed": 1009007,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0163,
+    "seed": 1009008,
+    "settle_m": 4e-05
+   },
+   {
+    "nearest_official_m": 0.0163,
+    "seed": 1009009,
+    "settle_m": 4e-05
+   }
+  ],
+  "rejected": {
+   "done": 0,
+   "official": 0,
+   "settle": 0
+  }
+ }
+}

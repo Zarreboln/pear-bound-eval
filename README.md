@@ -131,6 +131,56 @@ cap of 1M generated tokens.
 (8 rounds of a real episode, 10,181 tokens): [`ctx_probe.py`](pear_local/ctx_probe.py),
 [`ctx_loop_test.py`](pear_local/ctx_loop_test.py). An end-to-end run with nothing evicted is still pending.
 
+### Settings
+
+All settings are environment variables read by `context_loop.py`; unset means off, and with every one unset the
+prompt is the official one. They fall into three groups that act on different things, so settings from different
+groups combine freely. Overlap is only inside group A.
+
+**A. What the model sees.** Applied in order before every generation; the fixed prefix and the newest observation
+always stay.
+
+| setting | unit | default | effect |
+|---|---|---|---|
+| `CTX_K` | rounds | `-1` (keep all) | reasoning is kept for the last *k* rounds; older rounds keep their observation and action only |
+| `CTX_SUMMARY` | `0` / `1` | `0` | each round writes a `Progress:` line, kept when its reasoning is removed |
+| `CTX_CAP` | tokens | `0` (none) | when the context is longer, whole rounds (reasoning, observation, action) are removed, oldest first, every round |
+| `CTX_CAP_KEEP` | tokens | `-1` (sliding) | needs `CTX_CAP`: instead of sliding, a context over `CTX_CAP` is cut once to this many tokens and stays until it passes `CTX_CAP` again; `0` = start afresh from the newest observation (reset) |
+| `CTX_SURVIVE` | name | `recent` | needs `CTX_CAP_KEEP`: what a cut keeps — `recent` (whole rounds), `reasoning`, `oldest-reasoning`, `actions`, `observations`, `history` (research option) |
+| `CTX_MANAGER` | `self` / `clm` | unset | after every round a manager rewrites the history (`ctx_manager.py`); `CTX_K`, `CTX_SUMMARY` and `CTX_CAP` are then not used. Manager options: `CTX_MGR_BUDGET` (28,672), `CTX_MGR_MAX_TOKENS`, `CTX_MGR_URL`, `CTX_MGR_MODEL`, `CTX_CLM_PATH` |
+
+**B. How long one round may think.**
+
+| setting | unit | default | effect |
+|---|---|---|---|
+| `CTX_THINK_CAP` | tokens | `0` (none) | a round still reasoning after this many tokens has its reasoning closed and goes on to its action; the episode continues |
+
+**C. When the episode ends.** Each ends the episode with end reason `budget`.
+
+| setting | unit | default | effect |
+|---|---|---|---|
+| (always on) | tokens | 256k | visible context longer than 256k |
+| `CTX_GEN_CAP` | tokens | `1000000` | tokens generated in the episode |
+| `CTX_SPEND_CAP` | tokens | `0` (none) | response tokens counted as the official loop counts them (generated and injected, evicted or not) |
+| `CTX_STOP_LONG` | `<tokens>x<rounds>` | unset | after that many rounds of at least that many reasoning tokens; the last of them still acts. `score_eval.py --stop-long` applies the same rule offline to a recorded full-context run, with the same result (`ctx_methods_test.py`) |
+
+Note that "cap" means two things: `CTX_CAP` and `CTX_THINK_CAP` shorten what is kept and the episode goes on;
+`CTX_GEN_CAP` and `CTX_SPEND_CAP` end the episode.
+
+**Poster methods.**
+
+| method | settings |
+|---|---|
+| Full context | none |
+| Early stop | `CTX_STOP_LONG=16000x2` (poster numbers: offline, `score_eval.py --stop-long 16000x2` on the full-context runs) |
+| Keep none / keep last (± summary) | `CTX_K=0` or `CTX_K=1`, optionally `CTX_SUMMARY=1` |
+| Reset at 32k | `CTX_CAP=32000 CTX_CAP_KEEP=0` |
+| Stepped *C* → *S* | `CTX_CAP=C CTX_CAP_KEEP=S` (64000→16000, 32000→8000, 16000→4000) |
+| Self-manage | `CTX_MANAGER=self` |
+
+**Combinations that are refused or ignored.** `CTX_CAP_KEEP` without a larger `CTX_CAP` is an error; `CTX_SURVIVE`
+other than `recent` needs `CTX_CAP` and `CTX_CAP_KEEP`; with `CTX_MANAGER`, the group A settings above it are ignored.
+
 Each episode record gets a `ctx` field: the settings, peak context, generated and reasoning tokens per round, and the
 context length at every rebuild. [`analyze_run.py`](pear_local/analyze_run.py) reads it.
 

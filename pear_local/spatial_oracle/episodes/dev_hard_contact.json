@@ -1,0 +1,8 @@
+{
+  "env_class": "spatial_oracle.sensing.LiberoDevContactEnv",
+  "data_source": "suite",
+  "env": [
+    {"suite": ["libero_goal"], "task_id": "0,3,5", "trial_id": "1000-1004"},
+    {"suite": ["libero_10"], "task_id": "3,5,8,9", "trial_id": "1000-1004"}
+  ]
+}
