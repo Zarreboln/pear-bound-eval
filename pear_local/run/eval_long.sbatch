@@ -12,7 +12,7 @@
 #SBATCH --output=logs/%x_%j.out
 set -uo pipefail
 MODEL_FILE_ARG=${MODEL_FILE:?pear_local model file}; EPISODES=${EPISODES:?episode file}; TAG=${TAG:?run name}
-source ~/code/pear_local/env.sh; cd ~/code/pear
+source ~/code/pear_local/run/env.sh; cd ~/code/pear
 export MODEL_FILE=$MODEL_FILE_ARG
 REPO=$(sed -n 's/^MODEL_REPO=//p' "$MODEL_FILE"); export MODEL=$WORK_DIR/models/${REPO##*/}
 # one TP4 replica per 4 GPUs the job got (slurm submit -g 4 | -g 8 overrides --gres): the model file's H100 setting
@@ -38,7 +38,7 @@ s=$(date +%s)
 RUN=$WORK_DIR/runs/${TAG}_$SLURM_JOB_ID
 # episode-level resume (a requeue keeps the job id, so the same RUN): finished episodes are kept, only the rest run
 mkdir -p $RUN/val_dumps
-LEFT=$(python3 ~/code/pear_local/resume_episodes.py prepare $RUN $EPISODES $RUN/episodes_left.json)
+LEFT=$(python3 ~/code/pear_local/run/resume_episodes.py prepare $RUN $EPISODES $RUN/episodes_left.json)
 echo "[$(date -Is)] restart_count=${SLURM_RESTART_COUNT:-0} episodes left: $LEFT"
 if [ "$LEFT" -gt 0 ]; then
   # managed context (context_loop.py): CTX_K set selects the ctx_agent loop; its settings reach the workers as Ray env vars
@@ -46,7 +46,7 @@ if [ "$LEFT" -gt 0 ]; then
   CTX_ARGS=()
   if [ -n "${CTX_K:-}" ]; then
     E=+ray_kwargs.ray_init.runtime_env.env_vars
-    CTX_ARGS=(actor_rollout_ref.rollout.agent.agent_loop_config_path=$HOME/code/pear_local/ctx_agent_loop.yaml
+    CTX_ARGS=(actor_rollout_ref.rollout.agent.agent_loop_config_path=$HOME/code/pear_local/run/ctx_agent_loop.yaml
               actor_rollout_ref.rollout.agent.default_agent_loop=ctx_agent
               "$E.CTX_K='$CTX_K'" "$E.CTX_SUMMARY='${CTX_SUMMARY:-0}'" "$E.CTX_CAP='${CTX_CAP:-0}'" "$E.CTX_GEN_CAP='${CTX_GEN_CAP:-1000000}'"
               "$E.CTX_CAP_KEEP='${CTX_CAP_KEEP:--1}'" "$E.CTX_SPEND_CAP='${CTX_SPEND_CAP:-0}'"
@@ -57,7 +57,7 @@ if [ "$LEFT" -gt 0 ]; then
   ROLLOUT_NNODES=1 EPISODES=$RUN/episodes_left.json EVAL_STEP=0 RUN=$RUN bash examples/eval/eval_libero.sh "${CTX_ARGS[@]}"
   echo "[$(date -Is)] eval rc=$? sec=$(( $(date +%s)-s ))"
 fi
-python3 ~/code/pear_local/resume_episodes.py merge $RUN
+python3 ~/code/pear_local/run/resume_episodes.py merge $RUN
 cat $RUN/val_dumps/eval_0_summary.json 2>/dev/null
 $WORK_DIR/envs/verl/bin/ray stop --force > /dev/null 2>&1; kill $RAY_PID 2> /dev/null
 echo "end=$(date -Is) total_sec=$(( $(date +%s)-T0 ))"

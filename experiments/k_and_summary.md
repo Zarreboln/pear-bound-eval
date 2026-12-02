@@ -15,7 +15,7 @@ does it save? Does a one-line outcome summary per round help?
 | Outcome summary | the system prompt asks for one line starting with `Progress:` after the thinking and before the action; the line stays when the reasoning is removed |
 | Not used | context cap *C*; per-round reasoning cap (not implemented yet) |
 | Budget | 256k tokens of visible context (the official rule for the full context), plus a cap of 1M generated tokens per episode |
-| Episodes | the development set, [`ctx_dev.json`](../pear_local/ctx_dev.json): 50 episodes of LIBERO-Long |
+| Episodes | the development set, [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json): 50 episodes of LIBERO-Long |
 | Reference | full context, run 9100, on the same 50 episodes (no re-run, so the comparison slightly favors the full context) |
 | Model and decoding | official PEAR LIBERO-only checkpoint and settings ([Setup](../README.md#setup)) |
 | Hardware | 8×H100 per job (two TP4 replicas), one job per machine |
@@ -52,7 +52,7 @@ summary: 1; *k* = 1 with summary: 10).
   round's prompt and response, divided by its prompt length, summed over all rounds of all episodes (token-weighted).
   It is the share of each prompt that a perfect prefix cache could reuse, so it does not depend on the server's state
   (preemption, restarts, other jobs on the same engine). Computed with
-  [`ideal_reuse.py`](../pear_local/ideal_reuse.py) from the per-round lengths in each episode's `ctx` record.
+  [`ideal_reuse.py`](../pear_local/score/ideal_reuse.py) from the per-round lengths in each episode's `ctx` record.
 
 ## Findings
 
@@ -88,15 +88,15 @@ Each results folder has:
 To reproduce the tables:
 
 ```bash
-python3 pear_local/score_eval.py results/dev_k1_summary_9455 pear_local/ctx_dev.json --ref results/baseline_9100
+python3 pear_local/score/score_eval.py results/dev_k1_summary_9455 pear_local/episodes/ctx_dev.json --ref results/baseline_9100
 ```
 
 To run a condition (see [Running an evaluation](../README.md#running-an-evaluation)):
 
 ```bash
 sbatch --gres=gpu:8 \
-    --export=ALL,MODEL_FILE=$HOME/code/pear_local/qwen3_8_27b_pear_libonly.sh,EPISODES=$HOME/code/pear_local/ctx_dev.json,TAG=ctxdev_k1_sum1,CTX_K=1,CTX_SUMMARY=1 \
-    pear_local/eval_long.sbatch
+    --export=ALL,MODEL_FILE=$HOME/code/pear_local/run/qwen3_8_27b_pear_libonly.sh,EPISODES=$HOME/code/pear_local/episodes/ctx_dev.json,TAG=ctxdev_k1_sum1,CTX_K=1,CTX_SUMMARY=1 \
+    pear_local/run/eval_long.sbatch
 ```
 
 ## Compute

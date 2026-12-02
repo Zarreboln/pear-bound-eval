@@ -7,7 +7,9 @@ untouched; the spend cap ends an episode at exactly its tokens and one run under
 same trajectory (so score_eval.py --spend-cap may cut it).
 """
 import asyncio
+import sys
 import types
+from pathlib import Path
 
 from pear.agent_loop import context_loop
 from pear.agent_loop.agent_loop import PearAgentLoop
@@ -144,6 +146,7 @@ assert not loop.ctx["long_stopped"] and len(loop.ctx["generated"]) == 5
 print("early stop: ok")
 
 # ---- scoring a visible-rule run under a smaller budget = running it with that budget ----
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "score"))  # pear_local/score
 from score_eval import cut  # noqa: E402
 
 

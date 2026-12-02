@@ -36,7 +36,7 @@ The existing runs used the loop of f55e8b4. This run uses the loop of branch `wi
 
 | | |
 |---|---|
-| Episodes | [`ctx_dev.json`](../pear_local/ctx_dev.json), 50 episodes (official initial states 0–9), one sample each |
+| Episodes | [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json), 50 episodes (official initial states 0–9), one sample each |
 | Budgets | run under the visible-context rule (256k visible, 1M generated); scored under it and under the cumulative rule (`--spend-cap 256000`) |
 | Hardware | 2×B200, one TP2 replica, mit_normal_gpu; nodes node5502-c1, node5701-c1, node5702-c1, node5800-c1 excluded |
 

@@ -38,7 +38,7 @@ The scripts in `pear_local/` assume:
 
 - the PEAR repository at `~/code/pear`;
 - this folder at `~/code/pear_local`;
-- the environments and runs under `$WORK_DIR` (set in `pear_local/env.sh`).
+- the environments and runs under `$WORK_DIR` (set in `pear_local/run/env.sh`).
 
 The model files `qwen3_8_27b_pear_libonly.sh` and `qwen3_8_27b_pear_ckpt.sh` are copies of PEAR's
 `examples/models/qwen3_8_27b_pear/qwen3_8_27b.sh` with only the checkpoint changed.
@@ -92,16 +92,16 @@ Compared with successful episodes, failed ones have a much higher empty-grasp ra
 
 | set | file | episodes | used for |
 |---|---|---|---|
-| Baseline | [`libero_long_first10.json`](pear_local/libero_long_first10.json) | tasks 0–9 × initial states 0–9 (100) | the full-context run above |
-| Development | [`ctx_dev.json`](pear_local/ctx_dev.json) | 50 | choosing design settings (*k*, *C*) |
-| Test | [`ctx_test.json`](pear_local/ctx_test.json) | tasks 0–9 × initial states 10–19 (100) | final results only |
+| Baseline | [`libero_long_first10.json`](pear_local/episodes/libero_long_first10.json) | tasks 0–9 × initial states 0–9 (100) | the full-context run above |
+| Development | [`ctx_dev.json`](pear_local/episodes/ctx_dev.json) | 50 | choosing design settings (*k*, *C*) |
+| Test | [`ctx_test.json`](pear_local/episodes/ctx_test.json) | tasks 0–9 × initial states 10–19 (100) | final results only |
 
 The development set contains:
 
 - the 35 episodes of run 9100 that ran out of budget;
 - the 15 successful episodes with the most response tokens.
 
-[`make_sets.py`](pear_local/make_sets.py) writes both files from run 9100.
+[`make_sets.py`](pear_local/episodes/make_sets.py) writes both files from run 9100.
 
 The full-context baseline scores 30.0% [18.0, 44.0] on the development set, with a mean peak KV cache of 12.30 GiB.
 
@@ -128,8 +128,8 @@ to the official rule (it never removes anything). Because evicting reasoning fre
 cap of 1M generated tokens.
 
 **Correctness check (CPU).** With nothing evicted, the rebuilt prompt matches the official loop's tokens exactly
-(8 rounds of a real episode, 10,181 tokens): [`ctx_probe.py`](pear_local/ctx_probe.py),
-[`ctx_loop_test.py`](pear_local/ctx_loop_test.py). An end-to-end run with nothing evicted is still pending.
+(8 rounds of a real episode, 10,181 tokens): [`ctx_probe.py`](pear_local/tests/ctx_probe.py),
+[`ctx_loop_test.py`](pear_local/tests/ctx_loop_test.py). An end-to-end run with nothing evicted is still pending.
 
 ### Settings
 
@@ -182,7 +182,7 @@ Note that "cap" means two things: `CTX_CAP` and `CTX_THINK_CAP` shorten what is 
 other than `recent` needs `CTX_CAP` and `CTX_CAP_KEEP`; with `CTX_MANAGER`, the group A settings above it are ignored.
 
 Each episode record gets a `ctx` field: the settings, peak context, generated and reasoning tokens per round, and the
-context length at every rebuild. [`analyze_run.py`](pear_local/analyze_run.py) reads it.
+context length at every rebuild. [`analyze_run.py`](pear_local/score/analyze_run.py) reads it.
 
 ## Results on the test set
 
@@ -211,11 +211,11 @@ other conditions: [experiments/test_set.md](experiments/test_set.md).
 ## Scoring a run
 
 ```bash
-python3 pear_local/analyze_run.py <run dir> <model dir>     # writes <run>/analysis/episodes.json
-python3 pear_local/score_eval.py <run dir> pear_local/ctx_dev.json [--ref <reference run dir>]
+python3 pear_local/score/analyze_run.py <run dir> <model dir>     # writes <run>/analysis/episodes.json
+python3 pear_local/score/score_eval.py <run dir> pear_local/episodes/ctx_dev.json [--ref <reference run dir>]
 ```
 
-[`score_eval.py`](pear_local/score_eval.py) reports:
+[`score_eval.py`](pear_local/score/score_eval.py) reports:
 
 - success rate with a 95% bootstrap CI;
 - end reasons (success / step limit / budget / parse failure);
@@ -228,8 +228,8 @@ and a bootstrap CI of the success difference.
 Examples with the data in this repository:
 
 ```bash
-python3 pear_local/score_eval.py results/test_full_9456 pear_local/ctx_test.json
-python3 pear_local/score_eval.py results/dev_k1_summary_9455 pear_local/ctx_dev.json --ref results/baseline_9100
+python3 pear_local/score/score_eval.py results/test_full_9456 pear_local/episodes/ctx_test.json
+python3 pear_local/score/score_eval.py results/dev_k1_summary_9455 pear_local/episodes/ctx_dev.json --ref results/baseline_9100
 ```
 
 ## Running an evaluation
@@ -238,8 +238,8 @@ Full context (official loop):
 
 ```bash
 sbatch --gres=gpu:8 \
-    --export=ALL,MODEL_FILE=$HOME/code/pear_local/qwen3_8_27b_pear_libonly.sh,EPISODES=$HOME/code/pear_local/ctx_dev.json,TAG=<name> \
-    pear_local/eval_long.sbatch
+    --export=ALL,MODEL_FILE=$HOME/code/pear_local/run/qwen3_8_27b_pear_libonly.sh,EPISODES=$HOME/code/pear_local/episodes/ctx_dev.json,TAG=<name> \
+    pear_local/run/eval_long.sbatch
 ```
 
 Managed context: link the loop into PEAR once, then add the settings:
@@ -248,7 +248,7 @@ Managed context: link the loop into PEAR once, then add the settings:
 ln -s ~/code/pear_local/context_loop.py ~/code/pear/pear/agent_loop/context_loop.py
 sbatch --gres=gpu:8 \
     --export=ALL,MODEL_FILE=...,EPISODES=...,TAG=<name>,CTX_K=1,CTX_SUMMARY=1[,CTX_CAP=32768] \
-    pear_local/eval_long.sbatch
+    pear_local/run/eval_long.sbatch
 ```
 
 | variable | meaning |
@@ -264,12 +264,12 @@ sbatch --gres=gpu:8 \
 
 Notes:
 
-- [`eval_long.sbatch`](pear_local/eval_long.sbatch) runs the official `examples/eval/eval_libero.sh`, one TP4 replica
+- [`eval_long.sbatch`](pear_local/run/eval_long.sbatch) runs the official `examples/eval/eval_libero.sh`, one TP4 replica
   per 4 GPUs. Add the partition and QoS of your cluster.
 - **Run one job per machine.** Each job starts its own Ray cluster, and two jobs on one machine interfere (a job's
   `ray stop` kills the other's Ray).
 - The job is submitted with `--requeue`, so a preempted job restarts. The official eval rewrites its output file on
-  every start, so [`resume_episodes.py`](pear_local/resume_episodes.py) keeps the finished episodes and runs only the
+  every start, so [`resume_episodes.py`](pear_local/run/resume_episodes.py) keeps the finished episodes and runs only the
   remaining ones.
 
 ## Files
@@ -277,21 +277,27 @@ Notes:
 | file | purpose |
 |---|---|
 | [`pear_local/context_loop.py`](pear_local/context_loop.py) | the method: managed-context agent loop |
-| [`pear_local/ctx_agent_loop.yaml`](pear_local/ctx_agent_loop.yaml) | agent-loop config that registers it |
-| [`pear_local/ctx_methods_test.py`](pear_local/ctx_methods_test.py) | CPU checks of the budget caps, the reasoning cap and the early stop |
-| [`pear_local/ctx_probe.py`](pear_local/ctx_probe.py), [`ctx_loop_test.py`](pear_local/ctx_loop_test.py) | CPU checks of the prompt rebuild against the official tokens |
-| [`pear_local/eval_long.sbatch`](pear_local/eval_long.sbatch) | evaluation job (official eval, episode-level resume, optional managed context) |
-| [`pear_local/resume_episodes.py`](pear_local/resume_episodes.py) | resume: `prepare` (skip finished episodes) and `merge` |
-| [`pear_local/analyze_run.py`](pear_local/analyze_run.py) | per-episode outcome, end reason, rounds and token counts → `analysis/episodes.json` |
-| [`pear_local/score_eval.py`](pear_local/score_eval.py) | scores a run, optionally paired against a reference run |
-| [`pear_local/budget_rounds.py`](pear_local/budget_rounds.py) | reasoning tokens per round of the budget-ended episodes |
-| [`pear_local/token_timeline.py`](pear_local/token_timeline.py) | round-by-round token timeline of one episode against the 256k budget |
-| [`pear_local/make_sets.py`](pear_local/make_sets.py) | writes the development and test sets |
-| `pear_local/render_run.py`, `replay.sh`, `replay_video.py`, `render_videos.sh` | replay episodes into videos (CPU rendering) |
-| `pear_local/trace_goals.py`, `trace_all.sh`, `run_libero_py.sh` | goal-predicate trace after every round (CPU) |
-| [`pear_local/failure_summary.py`](pear_local/failure_summary.py) | subgoal progress, grasps and stopped moves |
-| [`pear_local/peek_rounds.py`](pear_local/peek_rounds.py) | prints the action, outcome and reasoning tail of chosen rounds |
-| `pear_local/build_cpu.sh` | builds the LIBERO and verl environments on a CPU node |
+| [`pear_local/evict_reasoning/`](pear_local/evict_reasoning/__init__.py) | drop old reasoning: `CTX_K`, `CTX_SUMMARY` |
+| [`pear_local/bound_context/`](pear_local/bound_context/__init__.py) | bound the context: sliding cap, reset and stepped windows (`CTX_CAP`, `CTX_CAP_KEEP`) |
+| [`pear_local/bound_context/forgetting/`](pear_local/bound_context/forgetting/__init__.py) | research: what a cut keeps (`CTX_SURVIVE`), replaying recorded rounds (`CTX_REPLAY`), window-forgetting scripts |
+| [`pear_local/early_stop/`](pear_local/early_stop/__init__.py) | early stop (`CTX_STOP_LONG`) and the reasoning cap (`CTX_THINK_CAP`) |
+| [`pear_local/self_manage/`](pear_local/self_manage/__init__.py) | self-management (`CTX_MANAGER`, `ctx_manager.py`) |
+| [`pear_local/spatial_oracle/`](pear_local/spatial_oracle/__init__.py) | the spatial-oracle environments, their configs and episode files, and `score.py` |
+| [`pear_local/run/ctx_agent_loop.yaml`](pear_local/run/ctx_agent_loop.yaml) | agent-loop config that registers it |
+| [`pear_local/tests/ctx_methods_test.py`](pear_local/tests/ctx_methods_test.py) | CPU checks of the budget caps, the reasoning cap and the early stop |
+| [`pear_local/tests/ctx_probe.py`](pear_local/tests/ctx_probe.py), [`ctx_loop_test.py`](pear_local/tests/ctx_loop_test.py) | CPU checks of the prompt rebuild against the official tokens |
+| [`pear_local/run/eval_long.sbatch`](pear_local/run/eval_long.sbatch) | evaluation job (official eval, episode-level resume, optional managed context) |
+| [`pear_local/run/resume_episodes.py`](pear_local/run/resume_episodes.py) | resume: `prepare` (skip finished episodes) and `merge` |
+| [`pear_local/score/analyze_run.py`](pear_local/score/analyze_run.py) | per-episode outcome, end reason, rounds and token counts → `analysis/episodes.json` |
+| [`pear_local/score/score_eval.py`](pear_local/score/score_eval.py) | scores a run, optionally paired against a reference run |
+| [`pear_local/analysis/budget_rounds.py`](pear_local/analysis/budget_rounds.py) | reasoning tokens per round of the budget-ended episodes |
+| [`pear_local/analysis/token_timeline.py`](pear_local/analysis/token_timeline.py) | round-by-round token timeline of one episode against the 256k budget |
+| [`pear_local/episodes/make_sets.py`](pear_local/episodes/make_sets.py) | writes the development and test sets |
+| `pear_local/analysis/render_run.py`, `replay.sh`, `replay_video.py`, `render_videos.sh` | replay episodes into videos (CPU rendering) |
+| `pear_local/analysis/trace_goals.py`, `trace_all.sh`, `run_libero_py.sh` | goal-predicate trace after every round (CPU) |
+| [`pear_local/analysis/failure_summary.py`](pear_local/analysis/failure_summary.py) | subgoal progress, grasps and stopped moves |
+| [`pear_local/analysis/peek_rounds.py`](pear_local/analysis/peek_rounds.py) | prints the action, outcome and reasoning tail of chosen rounds |
+| `pear_local/run/build_cpu.sh` | builds the LIBERO and verl environments on a CPU node |
 | [`experiments/`](experiments/) | one page per experiment: setup, results, findings, data and logs |
 | [`results/`](results/) | the data of every run |
 

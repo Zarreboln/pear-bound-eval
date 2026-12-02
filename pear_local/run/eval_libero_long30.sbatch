@@ -1,15 +1,18 @@
 #!/bin/bash
-# Released Qwen3.8-27B-PEAR on a 40-episode LIBERO subset (4 suites x 10 tasks x trial 0) on ONE 8xH100 node:
-# official GPU install check (install.sh libero_run), then a single-node Ray cluster (this node = head, rollout role),
-# then the official examples/eval/eval_libero.sh with EPISODES pointed at the subset.
+# Baseline: released Qwen3.8-27B-PEAR, official full-context setting, on LIBERO-Long (libero_10) x 10 tasks x trials 0-2
+# = 30 episodes, on 4 H100s = one TP4 replica: official GPU install check (install.sh libero_run), then a single-node
+# Ray cluster (this node = head, rollout role), then the official examples/eval/eval_libero.sh with EPISODES pointed
+# at the subset.
 # --requeue: a preempted job restarts with the same job id; add --partition/--qos for your cluster.
-#SBATCH --job-name=pear_eval40
-#SBATCH --gres=gpu:8
-#SBATCH --time=04:00:00
+#SBATCH --job-name=pear_long30
+#SBATCH --gres=gpu:4
+#SBATCH --time=03:00:00
 #SBATCH --requeue
 #SBATCH --output=logs/%x_%j.out
 set -uo pipefail
-source ~/code/pear_local/env.sh; cd ~/code/pear
+source ~/code/pear_local/run/env.sh; cd ~/code/pear
+# one replica on 4 GPUs: the model file's H100 setting reads these (pear_local copy); Ray offers the job's 80 CPUs
+export GPUS_PER_NODE=4 LMCACHE_L1_GB=400 NUM_CPUS=80
 T0=$(date +%s); echo "host=$(hostname) start=$(date -Is) model=$MODEL"
 nvidia-smi --query-gpu=index,name,driver_version --format=csv,noheader
 
@@ -26,9 +29,10 @@ for i in $(seq 1 60); do $WORK_DIR/envs/verl/bin/ray status > /dev/null 2>&1 && 
 $WORK_DIR/envs/verl/bin/ray status 2>&1 | head -20
 
 s=$(date +%s)
-ROLLOUT_NNODES=1 EPISODES=$HOME/code/pear_local/libero_40.json EVAL_STEP=0 RUN=$WORK_DIR/runs/eval40_$SLURM_JOB_ID \
+RUN=$WORK_DIR/runs/long30_$SLURM_JOB_ID
+ROLLOUT_NNODES=1 EPISODES=$HOME/code/pear_local/episodes/libero_long_30.json EVAL_STEP=0 RUN=$RUN \
   bash examples/eval/eval_libero.sh
 echo "[$(date -Is)] eval rc=$? sec=$(( $(date +%s)-s ))"
-cat $WORK_DIR/runs/eval40_$SLURM_JOB_ID/val_dumps/eval_0_summary.json 2>/dev/null
+cat $RUN/val_dumps/eval_0_summary.json 2>/dev/null
 $WORK_DIR/envs/verl/bin/ray stop --force > /dev/null 2>&1; kill $RAY_PID 2> /dev/null
 echo "end=$(date -Is) total_sec=$(( $(date +%s)-T0 ))"

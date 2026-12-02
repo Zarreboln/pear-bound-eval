@@ -2,7 +2,7 @@
 # Build the PEAR LIBERO + verl environments on a CPU node (free cpu QOS), for H100 (CUDA_ARCH=9.0). The GPU check
 # (install.sh libero_run) runs later on a GPU node and finds these built.
 set -uo pipefail
-source ~/code/pear_local/env.sh; cd ~/code/pear
+source ~/code/pear_local/run/env.sh; cd ~/code/pear
 export MAX_JOBS=${MAX_JOBS:-24}
 for t in libero numactl verl; do
   s=$(date +%s); echo "[$(date -Is)] install $t"

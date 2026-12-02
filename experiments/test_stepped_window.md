@@ -19,7 +19,7 @@ development gap is likely to be optimistic. The development set is also selected
 
 | | |
 |---|---|
-| Episodes | [`ctx_test.json`](../pear_local/ctx_test.json): tasks 0–9 × initial states 10–19 (100), one sample each |
+| Episodes | [`ctx_test.json`](../pear_local/episodes/ctx_test.json): tasks 0–9 × initial states 10–19 (100), one sample each |
 | Code | the loop of f55e8b4, unchanged from the development runs; nothing is tuned on this set |
 | Reference | a fresh full-context run on the same hardware. Job 9456 (54/100, 8×H100, official loop) is reported next to it as a second sample of the full context, not as the reference |
 | Budgets | as before: run once under the visible-context rule (256k visible, 1M generated), score under it and under the cumulative rule (256k response tokens) |

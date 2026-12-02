@@ -12,7 +12,7 @@ Stopping them keeps 56 of 59 test successes with 71% fewer KV reads, more than a
 |---|---|
 | Method | end the episode (end reason `budget`) after the second round with ≥ 16,000 reasoning tokens; that round still acts |
 | Settings | offline: `score_eval.py --stop-long 16000x2` on a recorded full-context run; online: `CTX_STOP_LONG=16000x2` |
-| Code | `pear_local/score_eval.py` (`cut()`, added in `6eb20b7`); online rule in `pear_local/context_loop.py` |
+| Code | `pear_local/score/score_eval.py` (`cut()`, added in `6eb20b7`); online rule in `pear_local/context_loop.py` |
 | Episodes | development set (`ctx_dev.json`, 50) and test set (`ctx_test.json`, 100) |
 | Reference | full context on the same episodes: `dev_full` (job 30305795, `0a6cae1`), `test_full` (jobs 30427761 + 30427763, `f55e8b4`) |
 | Runs | none of its own: the rule is applied to the reference runs |
@@ -46,9 +46,9 @@ The successes lost (round the rule fires / rounds the episode took): dev 13 / 16
 ## How to reproduce
 
 ```bash
-python3 pear_local/score_eval.py <runs>/dev_full  pear_local/ctx_dev.json  --stop-long 16000x2
-python3 pear_local/score_eval.py <runs>/test_full pear_local/ctx_test.json --stop-long 16000x2
-python3 pear_local/score_eval.py <runs>/test_full pear_local/ctx_test.json                     # full context
+python3 pear_local/score/score_eval.py <runs>/dev_full  pear_local/episodes/ctx_dev.json  --stop-long 16000x2
+python3 pear_local/score/score_eval.py <runs>/test_full pear_local/episodes/ctx_test.json --stop-long 16000x2
+python3 pear_local/score/score_eval.py <runs>/test_full pear_local/episodes/ctx_test.json                     # full context
 ```
 
 KV reads come from `efficiency_metrics.py` (to be added to `pear_local/`).

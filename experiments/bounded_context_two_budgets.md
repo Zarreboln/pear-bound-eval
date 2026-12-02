@@ -36,7 +36,7 @@ after two rounds of at least 16k reasoning tokens (`--stop-long 16000x2`, online
 
 | | |
 |---|---|
-| Episodes | the development set, [`ctx_dev.json`](../pear_local/ctx_dev.json) (50 episodes). The test set is not used |
+| Episodes | the development set, [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json) (50 episodes). The test set is not used |
 | Reference | the full-context run of this page. It is a fresh run of every episode, so it does not share run 9100's selection: `ctx_dev.json` was picked from run 9100's failures and longest successes |
 | Where the settings come from | 32k, 8k, 16k and 2 rounds: earlier runs on other initial states (LIBERO-Goal and -Long, 1000-1029), disjoint from both sets here |
 | Model and decoding | official PEAR LIBERO-only checkpoint and settings |

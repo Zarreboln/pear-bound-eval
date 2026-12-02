@@ -30,9 +30,9 @@ Zining's test conditions ran mixed in shared jobs and were separated with `split
 
 | metric | definition | computed by |
 |---|---|---|
-| Success | episodes whose LIBERO goal is reached; 95% bootstrap CI; paired exact McNemar test against full context | `pear_local/score_eval.py` |
-| Peak KV | peak visible context × 64 KiB per token (16 full-attention layers) | `pear_local/score_eval.py` |
-| Tokens | generated tokens per episode (self-manage: PEAR + manager) | `pear_local/score_eval.py` |
+| Success | episodes whose LIBERO goal is reached; 95% bootstrap CI; paired exact McNemar test against full context | `pear_local/score/score_eval.py` |
+| Peak KV | peak visible context × 64 KiB per token (16 full-attention layers) | `pear_local/score/score_eval.py` |
+| Tokens | generated tokens per episode (self-manage: PEAR + manager) | `pear_local/score/score_eval.py` |
 | KV reads | per episode (mean): Σ over rounds of g·(p + g/2) tokens read by the 16 full-attention layers × 64 KiB, in TB; p = prompt, g = generated tokens of the round; prefill not counted | `efficiency_metrics.py` (not yet in this repository) |
 
 ## Other poster claims

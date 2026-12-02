@@ -64,7 +64,6 @@ import pickle
 import re
 import shutil
 import sys
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -75,111 +74,19 @@ from pear.agent_loop.episode import EndReason
 from pear.utils.logging_utils import get_logger
 from verl.experimental.agent_loop.tool_agent_loop import AgentData, AgentState
 from verl.utils.tokenizer.continuous_token_wiring import create_continuous_token_builder
-from verl.workers.rollout.replica import TokenOutput
+
+# the method packages sit next to this file (pear_local/); PEAR imports this file through a symlink, so take the real path
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from bound_context import sliding, stepped  # noqa: E402
+from bound_context.forgetting import SURVIVE, Replay, SurviveMixin, env_key  # noqa: E402,F401
+from early_stop import THINK_END, ThinkCap, long_stopped, parse_stop_long  # noqa: E402,F401
+from evict_reasoning import SUMMARY_RULE, keeps_reasoning  # noqa: E402
+from self_manage import SelfManageMixin  # noqa: E402
 
 logger = get_logger(__name__)
 
-THINK_END = "</think>"
-SUMMARY_RULE = """
 
-## PROGRESS NOTE
-
-Your reasoning from earlier turns is removed from your context; your actions and these notes remain. After your \
-thinking and before the json block, write one line that starts with "Progress:" and says in one sentence what the \
-last action achieved and what remains to be done."""
-
-
-SURVIVE = ("recent", "none", "full", "reasoning", "oldest-reasoning", "actions", "observations", "history")
-THINK_CLOSING = "\n</think>\n\n"  # what closes a capped round's reasoning, as the model closes its own
-
-
-class ThinkCap:
-    """The loop's server manager with a cap on one round's reasoning: a round whose reasoning is still open after `cap`
-    tokens has it closed (the closing's tokens count as generated) and is continued on the same prefix. A round that
-    closes its reasoning in time is generated as without a cap (an answer the first request cut off is continued).
-    max_tokens, the episode's remaining budget, holds for the whole round. For evaluation: top-k heads are not joined.
-    """
-
-    def __init__(self, server_manager: Any, tokenizer: Any, cap: int) -> None:
-        if cap < 1:
-            raise ValueError(f"CTX_THINK_CAP must be at least 1 token: {cap}")
-        self.server_manager, self.cap = server_manager, cap
-        self.think_end_id: int = tokenizer.convert_tokens_to_ids(THINK_END)
-        self.closing_ids: list[int] = list(tokenizer.encode(THINK_CLOSING, add_special_tokens=False))
-        self.end_ids = {tokenizer.eos_token_id} - {None}
-        self.forced = 0  # closing tokens added to the last round (0: it closed its reasoning itself)
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self.server_manager, name)
-
-    async def generate(self, request_id: str, *, prompt_ids: list[int], sampling_params: dict[str, Any], **kwargs):
-        self.forced = 0
-        budget = sampling_params["max_tokens"]
-        limit = min(self.cap, budget)
-        first = await self.server_manager.generate(
-            request_id, prompt_ids=prompt_ids, sampling_params={**sampling_params, "max_tokens": limit}, **kwargs)
-        ids = list(first.token_ids)
-        end_ids = self.end_ids | set(sampling_params.get("stop_token_ids") or [])
-        # the round ended by itself (or was aborted), or the episode's budget cut it: nothing to add
-        if len(ids) < limit or limit == budget or ids[-1] in end_ids or first.stop_reason == "aborted":
-            return first
-        closing = [] if self.think_end_id in ids else self.closing_ids[: budget - len(ids)]
-        self.forced = len(closing)
-        room = budget - len(ids) - len(closing)
-        rest = None
-        if room >= 1:
-            rest = await self.server_manager.generate(
-                request_id, prompt_ids=list(prompt_ids) + ids + closing,
-                sampling_params={**sampling_params, "max_tokens": room}, **kwargs)
-        return self._joined(first, closing, rest)
-
-    @staticmethod
-    def _joined(first: Any, closing: list[int], rest: Any):
-        if any("topk" in key for out in (first, rest) if out is not None for key in out.extra_fields):
-            raise NotImplementedError("CTX_THINK_CAP does not join the sampler's top-k heads")
-        log_probs = None
-        if first.log_probs is not None:  # the closing was not sampled
-            log_probs = [*first.log_probs, *[0.0] * len(closing), *((rest.log_probs if rest else None) or [])]
-        last = rest if rest is not None else first
-        preempted = None
-        if first.num_preempted is not None:
-            preempted = first.num_preempted + ((rest.num_preempted or 0) if rest else 0)
-        return first.model_copy(update={
-            "token_ids": [*first.token_ids, *closing, *(rest.token_ids if rest is not None else [])],
-            "log_probs": log_probs, "routed_experts": last.routed_experts, "stop_reason": last.stop_reason,
-            "num_preempted": preempted})
-
-
-class Replay:
-    """The loop's server manager that answers with an episode's recorded rounds, then asks the model."""
-
-    def __init__(self, server_manager: Any, tokenizer: Any) -> None:
-        self.server_manager, self.tokenizer = server_manager, tokenizer
-        self.end_id: int = tokenizer.convert_tokens_to_ids("<|im_end|>")
-        self.start([])
-
-    def start(self, rounds: list[str]) -> None:
-        self.rounds, self.played = rounds, 0
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self.server_manager, name)
-
-    async def generate(self, request_id: str, *, prompt_ids: list[int], sampling_params: dict[str, Any], **kwargs):
-        if self.played == len(self.rounds):
-            return await self.server_manager.generate(
-                request_id, prompt_ids=prompt_ids, sampling_params=sampling_params, **kwargs)
-        ids = list(self.tokenizer.encode(self.rounds[self.played], add_special_tokens=False)) + [self.end_id]
-        self.played += 1
-        log_probs = [0.0] * len(ids) if sampling_params.get("logprobs") else None
-        return TokenOutput(token_ids=ids, log_probs=log_probs, stop_reason="completed", num_preempted=0)
-
-
-def env_key(env: dict[str, Any]) -> str:
-    return json.dumps({"suite": env["suite"], "task_id": int(env["task_id"]), "trial_id": int(env["trial_id"])},
-                      sort_keys=True)
-
-
-class ContextAgentLoop(PearAgentLoop):
+class ContextAgentLoop(SelfManageMixin, SurviveMixin, PearAgentLoop):
     # the class defaults keep the loop as it is without these options
     survive = "recent"
     survive_now = "recent"  # this episode's
@@ -198,8 +105,7 @@ class ContextAgentLoop(PearAgentLoop):
         self.reasoning_cap = int(os.environ.get("CTX_THINK_CAP", "0"))
         if self.reasoning_cap:
             self.server_manager = ThinkCap(self.server_manager, self.tokenizer, self.reasoning_cap)
-        tokens, _, rounds = os.environ.get("CTX_STOP_LONG", "").partition("x")
-        self.stop_long = (int(tokens), int(rounds)) if tokens else None
+        self.stop_long = parse_stop_long(os.environ.get("CTX_STOP_LONG", ""))
         if self.cap_keep >= 0 and not self.cap_keep < self.cap:
             raise ValueError(f"CTX_CAP_KEEP needs CTX_CAP above it: keep {self.cap_keep}, cap {self.cap}")
         self.survive = os.environ.get("CTX_SURVIVE") or "recent"
@@ -302,59 +208,6 @@ class ContextAgentLoop(PearAgentLoop):
         """The episode's response tokens so far, evicted or not: what the official loop's mask would hold."""
         return self.spent + len(agent_data.response_mask or ()) - self.mask_base
 
-    async def _start_manager(self, agent_data: AgentData) -> None:
-        """The episode's context manager (ctx_manager.py), given PEAR's system prompt and first observation."""
-        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # pear_local, where this file lives
-        import ctx_manager as cm
-
-        if self.manager_mode == "clm":
-            backend = cm.openai_backend(os.environ["CTX_MGR_URL"], os.environ.get("CTX_MGR_MODEL", "clm-9b"),
-                                        int(os.environ.get("CTX_MGR_MAX_TOKENS", "4096")),
-                                        api_key=os.environ.get("CTX_MGR_KEY", "none"))
-        elif self.manager_mode == "self":
-            backend = cm.self_backend(self.server_manager, self.tokenizer,
-                                      int(os.environ.get("CTX_MGR_MAX_TOKENS", "16384")),
-                                      request_id=agent_data.request_id,
-                                      chat_template_kwargs=self.apply_chat_template_kwargs)
-        else:
-            raise ValueError(f"CTX_MANAGER={self.manager_mode!r}")
-        workdir = Path(os.environ["PEAR_LOG_DIR"]).parent / "mgr" / self.episode.uid
-        self.mgr = cm.ContextManager(backend, workdir, budget=self.ctx["mgr_budget"])
-        self.cm = cm
-        self.turn_map: dict[str, dict] = {}
-        self.obs_map: dict[str, dict] = {}
-        self.unmanaged = 0
-        messages = agent_data.messages
-        await self.mgr.start(messages[0]["content"], cm.observation_text(messages[1]["content"]))
-
-    async def _manage(self, agent_data: AgentData) -> None:
-        """Hands PEAR's last round to the manager, lets it edit, and rebuilds PEAR's prompt from the managed history."""
-        cm, messages = self.cm, agent_data.messages
-        turn, obs = messages[-2], messages[-1]
-        text = turn["content"]
-        reasoning, _, answer = text.partition(THINK_END) if THINK_END in text else (text, "", "")
-        reasoning, answer = reasoning.strip(), answer.strip()
-        state = cm.observation_text(obs["content"])
-        turn_text, obs_text = cm.pear_turn_text(reasoning, answer), f"{state}\n\n{cm.FRAMES}"
-        self.turn_map[turn_text] = self._assistant(turn, keep_reasoning=True)
-        self.obs_map[obs_text] = {"role": "user", "content": obs_text}
-        self.mgr.add_round(reasoning, answer, state)
-        self.unmanaged += cm.tk.count_tokens([{"role": "assistant", "content": turn_text},
-                                              {"role": "user", "content": obs_text}])[0]
-        entry = await self.mgr.manage(len(self.ctx["generated"]), self.unmanaged)
-
-        def build():
-            out = list(messages[:2]) + cm.pear_history(self.mgr.history, self.turn_map, self.obs_map, obs, obs_text)
-            images = [b["image"] for m in out if isinstance(m["content"], list)
-                      for b in m["content"] if b.get("type") == "image"]
-            return self.ctx_builder.build_initial_tokens(out, tools=[], images=images), images
-
-        ids, images = await self.loop.run_in_executor(None, build)
-        self._install(agent_data, ids, images, len(self.ctx["generated"]))
-        entry["pear_context"] = len(ids)
-        self.ctx["mgr_prompt"].append(sum(t.get("prompt_tokens", 0) for t in entry["turns"]))
-        self.ctx["mgr_generated"].append(sum(t.get("completion_tokens", 0) for t in entry["turns"]))
-
     async def _handle_pending_state(self, agent_data: AgentData, sampling_params: dict[str, Any]) -> AgentState:
         self._start_episode()
         if self.restore is not None:
@@ -385,8 +238,7 @@ class ContextAgentLoop(PearAgentLoop):
         elif agent_data.assistant_turns:  # the first prompt is the initial one
             await self.loop.run_in_executor(None, self._rebuild, agent_data)
         if self.stop_long:  # checked before a new round, so the round that meets the rule has acted
-            tokens, rounds = self.stop_long
-            if sum(r >= tokens for r in self.ctx["reasoning"]) >= rounds:
+            if long_stopped(self.ctx["reasoning"], self.stop_long):
                 self.ctx["long_stopped"] = True
                 self.end_reason = EndReason.BUDGET
                 return AgentState.TERMINATED
@@ -578,7 +430,7 @@ class ContextAgentLoop(PearAgentLoop):
                 if from_observation and i == first:
                     out.append(user)
                 else:
-                    out += [self._assistant(assistant, self.k < 0 or i >= n - self.k), user]
+                    out += [self._assistant(assistant, keeps_reasoning(i, n, self.k)), user]
             images = [b["image"] for m in out if isinstance(m["content"], list)
                       for b in m["content"] if b.get("type") == "image"]
             return self.ctx_builder.build_initial_tokens(out, tools=[], images=images), images
@@ -592,26 +444,14 @@ class ContextAgentLoop(PearAgentLoop):
         elif self.cap and self.cap_keep >= 0 and self.survive_now != "recent":
             ids, images = self._rebuild_surviving(prefix, rounds, branch, over_cap)
             evicted = 0 if self.kept is None else self.kept[1]
-        elif self.cap and self.cap_keep >= 0:  # stepped: the last cut while the context fits the cap, else a new one
-            ids, images = render(0) if self.cut is None else render(self.cut, True)
-            if over_cap(len(ids)) or branch:
-                # the earliest observation to resume at that fits cap_keep; the newest one if none does
-                self.cut = n - 1
-                ids, images = render(self.cut, True)
-                while self.cut > 0:
-                    earlier = render(self.cut - 1, True)
-                    if len(earlier[0]) > self.cap_keep:
-                        break
-                    self.cut, (ids, images) = self.cut - 1, earlier
-                self.ctx["cuts"].append({"round": n, "context": len(ids), "rounds_kept": n - 1 - self.cut})
+        elif self.cap and self.cap_keep >= 0:  # stepped (bound_context.stepped)
+            ids, images, self.cut, record = stepped(render, n, self.cap_keep, self.cut,
+                                                    lambda length: over_cap(length) or branch)
+            if record is not None:
+                self.ctx["cuts"].append(record)
             evicted = 0 if self.cut is None else self.cut + 1
-        else:
-            first = 0
-            ids, images = render(first)
-            while self.cap and len(ids) > self.cap and n - first > 1:  # whole rounds, oldest first; the last one stays
-                first += 1
-                ids, images = render(first)
-            evicted = first
+        else:  # sliding, or no cap (bound_context.sliding)
+            ids, images, evicted = sliding(render, n, self.cap)
         self.ctx["evicted_rounds"] = max(self.ctx["evicted_rounds"], evicted)
         self._install(agent_data, ids, images, n)
 
@@ -633,81 +473,6 @@ class ContextAgentLoop(PearAgentLoop):
             agent_data.response_logprobs = [0.0] * len(agent_data.response_mask)
         self.ctx["rebuilt"].append(len(ids))
         self.ctx["peak"] = max(self.ctx["peak"], len(ids))
-
-    def _render(self, messages: list[dict]) -> tuple[list[int], list]:
-        images = [b["image"] for m in messages if isinstance(m["content"], list)
-                  for b in m["content"] if b.get("type") == "image"]
-        return self.ctx_builder.build_initial_tokens(messages, tools=[], images=images), images
-
-    def _rebuild_surviving(self, prefix: list[dict], rounds: list[list[dict]], cut_now: bool,
-                           over_cap: Callable[[int], bool]) -> tuple[list[int], list]:
-        """The prompt under CTX_SURVIVE: the last cut's messages and every round since, or a new cut when over the cap."""
-
-        def whole(since: int) -> list[dict]:
-            return [m for assistant, user in rounds[since:] for m in (self._assistant(assistant, True), user)]
-
-        kept, since = self.kept if self.kept is not None else ([], 0)
-        ids, images = self._render(prefix + kept + whole(since))
-        if over_cap(len(ids)) or cut_now:
-            kept = self._survivors(prefix, rounds)
-            self.kept = (kept, len(rounds))
-            ids, images = self._render(prefix + kept)
-            self.ctx["cuts"].append({"round": len(rounds), "context": len(ids),
-                                     "messages_kept": len(kept) - 1})  # beside the newest observation
-        return ids, images
-
-    def _survivors(self, prefix: list[dict], rounds: list[list[dict]]) -> list[dict]:
-        """The messages CTX_SURVIVE keeps of all rounds so far, in their order, with the newest observation last."""
-        mode, newest = self.survive_now, rounds[-1][1]
-
-        def size(groups: list[list[dict]]) -> int:
-            return len(self._render(prefix + [m for group in groups for m in group] + [newest])[0])
-
-        def split(message: dict) -> tuple[str, str]:
-            rendered = self._assistant(message, True)
-            return rendered["reasoning_content"], rendered["content"]
-
-        n = len(rounds)
-        if mode == "none":
-            return [newest]
-        if mode in ("reasoning", "oldest-reasoning"):
-            order = range(n) if mode == "oldest-reasoning" else range(n - 1, -1, -1)
-            kept: list[list[dict]] = []  # in the order they were taken
-            in_order = (lambda groups: groups) if mode == "oldest-reasoning" else (lambda groups: groups[::-1])
-            for i in order:
-                text = split(rounds[i][0])[0]
-                if not text:
-                    continue
-                message = {"role": "assistant", "reasoning_content": text, "content": ""}
-                if size(in_order(kept + [[message]])) <= self.cap_keep:
-                    kept.append([message])
-                    continue
-                ids = self.tokenizer(text, add_special_tokens=False).input_ids
-                length = self.cap_keep - size(in_order(kept)) - 16  # the tokens of the turn around the text
-                while length >= 32:
-                    part = ids[:length] if mode == "oldest-reasoning" else ids[-length:]
-                    message = {**message, "reasoning_content": self.tokenizer.decode(part).strip("\n")}
-                    over = size(in_order(kept + [[message]])) - self.cap_keep
-                    if over <= 0:
-                        kept.append([message])
-                        break
-                    length -= over
-                break
-            return [m for group in in_order(kept) for m in group] + [newest]
-
-        group = {  # per round the part that survives
-            "actions": lambda i: [self._assistant(rounds[i][0], False)],
-            "observations": lambda i: [rounds[i][1]] if i < n - 1 else [],
-            "history": lambda i: [self._assistant(rounds[i][0], False)] + ([rounds[i][1]] if i < n - 1 else []),
-        }[mode]
-        # newest first while the prompt fits; in order again at the end
-        taken: list[list[dict]] = []
-        for i in range(n - 1, -1, -1):
-            trial = [group(i)] + taken
-            if group(i) and size(trial) > self.cap_keep:
-                break
-            taken = trial
-        return [m for messages in taken for m in messages] + [newest]
 
     @staticmethod
     def _assistant(message: dict, keep_reasoning: bool) -> dict:

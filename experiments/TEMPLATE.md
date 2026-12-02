@@ -25,9 +25,9 @@
 ## How to reproduce
 
 ```bash
-TAG=<run name> EPISODES=pear_local/ctx_dev.json CTX_...=... sbatch pear_local/eval_long.sbatch
-python3 pear_local/analyze_run.py <run dir> <model dir>
-python3 pear_local/score_eval.py <run dir> pear_local/ctx_dev.json --ref <reference run dir>
+TAG=<run name> EPISODES=pear_local/episodes/ctx_dev.json CTX_...=... sbatch pear_local/run/eval_long.sbatch
+python3 pear_local/score/analyze_run.py <run dir> <model dir>
+python3 pear_local/score/score_eval.py <run dir> pear_local/episodes/ctx_dev.json --ref <reference run dir>
 ```
 
 ## Notes
