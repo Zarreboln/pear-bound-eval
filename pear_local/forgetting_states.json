@@ -1,0 +1,1821 @@
+{
+ "cap": 32000,
+ "primary_tasks": [
+  [
+   "libero_10",
+   0
+  ],
+  [
+   "libero_10",
+   1
+  ],
+  [
+   "libero_10",
+   2
+  ],
+  [
+   "libero_10",
+   4
+  ],
+  [
+   "libero_10",
+   6
+  ],
+  [
+   "libero_10",
+   7
+  ],
+  [
+   "libero_goal",
+   2
+  ],
+  [
+   "libero_goal",
+   6
+  ]
+ ],
+ "states": [
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 21,
+   "prompt_at_cut": 32436,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 1,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 18,
+   "prompt_at_cut": 32762,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 13,
+   "prompt_at_cut": 36075,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 10,
+   "prompt_at_cut": 34746,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 12,
+   "prompt_at_cut": 32524,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 7,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 18,
+   "prompt_at_cut": 52080,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 12,
+   "prompt_at_cut": 36786,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 10,
+   "prompt_at_cut": 39102,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 6,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 34910,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 2,
+   "prompt_at_cut": 37704,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 7,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 27,
+   "prompt_at_cut": 32765,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 9,
+   "prompt_at_cut": 38924,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 24,
+   "prompt_at_cut": 33021,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 13,
+   "prompt_at_cut": 38274,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 9,
+   "prompt_at_cut": 37403,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 34936,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 39851,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 57859,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 32588,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 11,
+   "prompt_at_cut": 59970,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 20,
+   "prompt_at_cut": 32553,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 8,
+   "prompt_at_cut": 38411,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 12,
+   "prompt_at_cut": 32209,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 33010,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 4,
+   "prompt_at_cut": 39482,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 10,
+   "prompt_at_cut": 35969,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 16,
+   "prompt_at_cut": 32532,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 10,
+   "prompt_at_cut": 33861,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 64313,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 11,
+   "prompt_at_cut": 44979,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 8,
+   "prompt_at_cut": 34730,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 40391,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 11,
+   "prompt_at_cut": 33424,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 5,
+   "prompt_at_cut": 37757,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 10,
+   "prompt_at_cut": 46532,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 33670,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 12,
+   "prompt_at_cut": 37870,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 15,
+   "prompt_at_cut": 34053,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 5,
+   "prompt_at_cut": 34654,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 2,
+   "prompt_at_cut": 57843,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 12,
+   "prompt_at_cut": 35503,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 6,
+   "prompt_at_cut": 44887,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 53905,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 21,
+   "prompt_at_cut": 33180,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 5,
+   "prompt_at_cut": 43471,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 9,
+   "prompt_at_cut": 33276,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 7,
+   "prompt_at_cut": 49425,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 9,
+   "prompt_at_cut": 34687,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_a",
+   "cut_round": 9,
+   "prompt_at_cut": 35935,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 30,
+   "prompt_at_cut": 32373,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 7,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 15,
+   "prompt_at_cut": 32553,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 26,
+   "prompt_at_cut": 32394,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 21,
+   "prompt_at_cut": 32631,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 12,
+   "prompt_at_cut": 32147,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 0,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 14,
+   "prompt_at_cut": 32961,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 5,
+   "prompt_at_cut": 42478,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 0,
+    "trial_id": 1003
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 16,
+   "prompt_at_cut": 32089,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 8,
+   "prompt_at_cut": 37672,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 16,
+   "prompt_at_cut": 50788,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 4,
+    "trial_id": 1001
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 15,
+   "prompt_at_cut": 40318,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1002
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 10,
+   "prompt_at_cut": 49887,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 11,
+   "prompt_at_cut": 37532,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 7,
+   "prompt_at_cut": 33593,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 7,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 23,
+   "prompt_at_cut": 34142,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 1,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 15,
+   "prompt_at_cut": 32151,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 6,
+    "trial_id": 1004
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 9,
+   "prompt_at_cut": 51166,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1000
+   },
+   "run": "eval-dev_baseline_b",
+   "cut_round": 9,
+   "prompt_at_cut": 39016,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 7,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 19,
+   "prompt_at_cut": 36076,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 34776,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 14,
+   "prompt_at_cut": 32660,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 16,
+   "prompt_at_cut": 33117,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 21,
+   "prompt_at_cut": 33148,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 33337,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 0,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 18,
+   "prompt_at_cut": 32732,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 34137,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 0,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 23,
+   "prompt_at_cut": 38946,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 11,
+   "prompt_at_cut": 34217,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 4,
+   "prompt_at_cut": 37337,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 19,
+   "prompt_at_cut": 36205,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 41288,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 12,
+   "prompt_at_cut": 37528,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 6,
+   "prompt_at_cut": 34442,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 15,
+   "prompt_at_cut": 38010,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 32263,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 52346,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 2,
+   "prompt_at_cut": 48909,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 6,
+   "prompt_at_cut": 32411,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 8,
+   "prompt_at_cut": 34535,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 14,
+   "prompt_at_cut": 32157,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 6,
+   "prompt_at_cut": 33546,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 13,
+   "prompt_at_cut": 34424,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 6,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 12,
+   "prompt_at_cut": 37154,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 16,
+   "prompt_at_cut": 40551,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 8,
+   "prompt_at_cut": 57945,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 36020,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 54892,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 1,
+   "prompt_at_cut": 40308,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 8,
+   "prompt_at_cut": 44338,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 46538,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 39094,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 11,
+   "prompt_at_cut": 43924,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 5,
+   "prompt_at_cut": 42765,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 6,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 11,
+   "prompt_at_cut": 33363,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 2,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 6,
+   "prompt_at_cut": 32308,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 7,
+   "prompt_at_cut": 35261,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 4,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 24,
+   "prompt_at_cut": 33610,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 2,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 13,
+   "prompt_at_cut": 35672,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 22,
+   "prompt_at_cut": 34067,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 14,
+   "prompt_at_cut": 32038,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 5,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 7,
+   "prompt_at_cut": 43208,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 10,
+   "prompt_at_cut": 37853,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 4,
+   "prompt_at_cut": 42131,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 5,
+   "prompt_at_cut": 36398,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 4,
+   "prompt_at_cut": 54283,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 7,
+   "prompt_at_cut": 72506,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 9,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 32838,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 3,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 5,
+   "prompt_at_cut": 32383,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 7,
+   "prompt_at_cut": 36589,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1008
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 15,
+   "prompt_at_cut": 40554,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1009
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 12,
+   "prompt_at_cut": 33427,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_goal",
+    "task_id": 0,
+    "trial_id": 1005
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 6,
+   "prompt_at_cut": 57175,
+   "visibility": "visible"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 9,
+    "trial_id": 1007
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 9,
+   "prompt_at_cut": 39412,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 3,
+    "trial_id": 1006
+   },
+   "run": "eval-dev_confirm_baseline",
+   "cut_round": 12,
+   "prompt_at_cut": 44622,
+   "visibility": "hidden"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1022
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 7,
+   "prompt_at_cut": 38291,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1020
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 75628,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1023
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 37467,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1029
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 38169,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1019
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 32255,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1024
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 7,
+   "prompt_at_cut": 38990,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1012
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 6,
+   "prompt_at_cut": 33761,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1015
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 35632,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1016
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 54524,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1026
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 46033,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1018
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 1,
+   "prompt_at_cut": 36072,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1027
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 7,
+   "prompt_at_cut": 37224,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1017
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 9,
+   "prompt_at_cut": 32138,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1011
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 36991,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1028
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 12,
+   "prompt_at_cut": 41625,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1014
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 11,
+   "prompt_at_cut": 33313,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1021
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 7,
+   "prompt_at_cut": 38763,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1013
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 32705,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1025
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 34456,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 5,
+    "trial_id": 1010
+   },
+   "run": "eval-long5_baseline_more",
+   "cut_round": 12,
+   "prompt_at_cut": 38812,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1024
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 27,
+   "prompt_at_cut": 33589,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1015
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 22,
+   "prompt_at_cut": 32223,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1010
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 29,
+   "prompt_at_cut": 32605,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1012
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 20,
+   "prompt_at_cut": 47737,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1028
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 22,
+   "prompt_at_cut": 34450,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1016
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 24,
+   "prompt_at_cut": 45576,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1019
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 23,
+   "prompt_at_cut": 32344,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1014
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 22,
+   "prompt_at_cut": 32432,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1027
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 23,
+   "prompt_at_cut": 33971,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1029
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 19,
+   "prompt_at_cut": 32891,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1026
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 8,
+   "prompt_at_cut": 34682,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1020
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 47478,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1023
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 23,
+   "prompt_at_cut": 34936,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1013
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 17,
+   "prompt_at_cut": 32414,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1017
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 22,
+   "prompt_at_cut": 41733,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1025
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 13,
+   "prompt_at_cut": 44809,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1021
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 10,
+   "prompt_at_cut": 38225,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1011
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 16,
+   "prompt_at_cut": 32311,
+   "visibility": "occluded"
+  },
+  {
+   "env": {
+    "suite": "libero_10",
+    "task_id": 8,
+    "trial_id": 1022
+   },
+   "run": "eval-long8_baseline_more",
+   "cut_round": 14,
+   "prompt_at_cut": 32558,
+   "visibility": "occluded"
+  }
+ ]
+}

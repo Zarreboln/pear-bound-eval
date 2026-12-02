@@ -52,11 +52,16 @@ for line in open(os.path.join(run, "val_dumps", "eval_0.jsonl")):
         c = Counter(reasoning=sum(ctx["reasoning"]))
     rows.append({
         "task": ep["env"]["task_id"], "trial": ep["env"]["trial_id"], "success": ep["success"],
-        "end_reason": end.get("end_reason", "?"), "rounds": ep["num_chunks"], "steps": ep["executed_steps"],
+        "end_reason": end.get("end_reason") or (r["extra_fields"].get("episode_stats") or {}).get("end_reason", "?"), "rounds": ep["num_chunks"], "steps": ep["executed_steps"],
         "prompt_tokens": n(r["input"]) + FRAMES_PER_OBS * IMAGE_TOKENS, "response_tokens": sum(c.values()),
         **c, "uid": r["uid"], "episode_uid": ep["uid"],
         **({"peak_context_tokens": ctx["peak"], "generated": sum(ctx["generated"]), "gen_capped": ctx["gen_capped"],
-            "evicted_rounds": ctx["evicted_rounds"]} if ctx else {}),
+            "evicted_rounds": ctx["evicted_rounds"],
+            # per round, for scoring the episode under a smaller budget too (score_eval.py --spend-cap)
+            **{k: ctx[k] for k in ("spent_rounds", "context_rounds") if k in ctx},
+            "generated_rounds": ctx["generated"], "reasoning_rounds": ctx["reasoning"],
+            **{k: ctx[k] for k in ("spend_cap", "spend_capped", "think_forced", "long_stopped") if k in ctx},
+            } if ctx else {}),
         **({"cum_context": sum(ctx["context"])} if ctx and "context" in ctx else {}),
         # closed-loop manager (CTX_MANAGER): its own tokens per episode, kept apart from PEAR's action rounds
         **({"mgr_prompt": sum(ctx["mgr_prompt"]), "mgr_generated": sum(ctx["mgr_generated"]),

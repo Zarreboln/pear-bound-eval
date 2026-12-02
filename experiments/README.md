@@ -48,8 +48,8 @@ Zining's test conditions ran mixed in shared jobs and were separated with `split
 - [ ] Commit and job ids of Zining's runs (k rows, self-manage) — "–" above.
 - [ ] Self-manage test KV reads (1,240 TB) is not written in any file: add it to its page. (Early stop dev peak KV,
   6.45 GiB, is now in [early_stop](early_stop.md).)
-- [ ] `dev_full` ran at `0a6cae1`, the other runs at `f55e8b4`; [test_stepped_window](test_stepped_window.md) says all
-  ran at `f55e8b4`. Check that the loop is identical between the two for `CTX_K=-1`.
+- [x] `dev_full` ran at `0a6cae1`, the other runs at `f55e8b4`: `pear_local/context_loop.py` is byte-identical at the
+  two commits (checked 2026-12-02).
 - [ ] Pages for the 64k → 16k and 16k → 4k windows (now only in run summaries).
 - [ ] `test_self` has 99 episodes, not 100.
 - [ ] Two full-context references: the poster uses `dev_full` / `test_full` (2×B200); `k_and_summary` and `test_set`
