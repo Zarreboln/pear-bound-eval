@@ -10,10 +10,15 @@ Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learni
 
 ## Findings
 
-- **Early stop is the only method that saves compute at no significant cost.** Ending an episode after two rounds of
-  ≥ 16k reasoning keeps 56 of 59 test successes with 71% fewer KV reads.
-- **Remembering less does not help.** Evicting reasoning or bounding the context lowers peak KV memory, but the policy
-  re-derives what it forgot and generates 1.6–3.6× more tokens; no method beats the full context on the test set.
+- **Early stop gives the best trade-off.** Ending an episode after two rounds of ≥ 16k reasoning keeps 56 of 59 test
+  successes (not significant, *p* = 0.25) with half the generated tokens and 71% fewer KV reads.
+- **Bounding the context saves memory, not success.** The 64k → 16k stepped window and the 32k reset lower peak KV
+  memory by 43% and 62% without a significant loss on the test set (−5 and −9 successes, *p* = 0.38 and 0.11); smaller
+  windows lose significantly (16k → 4k: −14, *p* = 0.004). The policy re-derives what it forgot, so every window
+  generates about twice the tokens.
+- **Self-management is the best on hard episodes but does not hold up.** It solves 20 of 50 hard dev episodes (full
+  context: 14) and halves peak KV, but on the test set it loses 10 successes (*p* = 0.06) and, with the manager's own
+  calls, costs 64% more KV reads. Dropping old reasoning loses up to 48 test successes.
 - **Failures come from a lack of spatial ability.** Given object positions, Long task 8 goes from 4 to 21 of 25.
 
 ## Results
@@ -21,21 +26,21 @@ Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learni
 LIBERO-Long, official PEAR LIBERO-only checkpoint and decoding. Hard dev: 50 episodes chosen for long reasoning;
 test: tasks 0–9 × initial states 10–19, used for final numbers only.
 
-| method | settings | success, hard dev (50) | success, test (100) | KV reads / episode, test |
-|---|---|---|---|---|
-| Full context | – | 14 | 59 | 757 TB |
-| Early stop | `CTX_STOP_LONG=16000x2` | 13 | 56 | 217 TB |
-| Keep no old reasoning | `CTX_K=0` | 2 | 11 | 479 TB |
-| … + progress note | `CTX_K=0 CTX_SUMMARY=1` | 1 | 17 | 1,090 TB |
-| Keep the last reasoning | `CTX_K=1` | 10 | 28 | 949 TB |
-| … + progress note | `CTX_K=1 CTX_SUMMARY=1` | 14 | 42 | 1,498 TB |
-| Reset at 32k | `CTX_CAP=32000 CTX_CAP_KEEP=0` | 17 | 50 | 300 TB |
-| Stepped window 64k → 16k | `CTX_CAP=64000 CTX_CAP_KEEP=16000` | 18 | 54 | 598 TB |
-| Stepped window 32k → 8k | `CTX_CAP=32000 CTX_CAP_KEEP=8000` | 19 | 49 | 296 TB |
-| Stepped window 16k → 4k | `CTX_CAP=16000 CTX_CAP_KEEP=4000` | 16 | 45 | 201 TB |
-| Self-manage | `CTX_MANAGER=self` | 20 | 49 | 1,240 TB (with the manager) |
+| method | settings | success, hard dev (50) | success, test (100) | peak KV, test | KV reads / episode, test |
+|---|---|---|---|---|---|
+| Full context | – | 14 | 59 | 7.5 GiB | 757 TB |
+| Early stop | `CTX_STOP_LONG=16000x2` | 13 | 56 | 4.4 GiB | 217 TB |
+| Keep no old reasoning | `CTX_K=0` | 2 | 11 | 3.3 GiB | 479 TB |
+| … + progress note | `CTX_K=0 CTX_SUMMARY=1` | 1 | 17 | 4.9 GiB | 1,090 TB |
+| Keep the last reasoning | `CTX_K=1` | 10 | 28 | 4.9 GiB | 949 TB |
+| … + progress note | `CTX_K=1 CTX_SUMMARY=1` | 14 | 42 | 5.9 GiB | 1,498 TB |
+| Reset at 32k | `CTX_CAP=32000 CTX_CAP_KEEP=0` | 17 | 50 | 2.9 GiB | 300 TB |
+| Stepped window 64k → 16k | `CTX_CAP=64000 CTX_CAP_KEEP=16000` | 18 | 54 | 4.3 GiB | 598 TB |
+| Stepped window 32k → 8k | `CTX_CAP=32000 CTX_CAP_KEEP=8000` | 19 | 49 | 2.8 GiB | 296 TB |
+| Stepped window 16k → 4k | `CTX_CAP=16000 CTX_CAP_KEEP=4000` | 16 | 45 | 2.1 GiB | 201 TB |
+| Self-manage | `CTX_MANAGER=self` | 20 | 49 | 4.0 GiB | 1,240 TB (with the manager) |
 
-Every number, its run, job and code commit: [experiments/README.md](experiments/README.md).
+Peak KV and KV reads are means per episode. Every number, its run, job and code commit: [experiments/README.md](experiments/README.md).
 
 ## Installation
 
