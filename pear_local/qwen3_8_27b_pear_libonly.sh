@@ -56,7 +56,10 @@ configure_h100() {
   LMCACHE_ARGS=(
     "+actor_rollout_ref.rollout.custom.lmcache={enable: true, log_dir: $RUN/lmcache, l1_size_gb: ${LMCACHE_L1_GB:-700}}"
     # the chunk in tokens: 3 x 256 image tokens of this model's 512-px frames + text
-    +actor_rollout_ref.rollout.custom.lmcache.chunk_size=784
+    # pear_local (quantization experiment): an FP8 KV cache halves the bytes per token, so vLLM doubles the hybrid
+    # model's block size (784 -> 1568 tokens, to match the Gated DeltaNet state's page) and LMCache's chunk must be a
+    # multiple of it. bf16 (unset KV_CACHE_DTYPE) keeps the official 784.
+    "+actor_rollout_ref.rollout.custom.lmcache.chunk_size=$([[ "${KV_CACHE_DTYPE:-}" == fp8* ]] && echo 1568 || echo 784)"
   )
   SP=8
   FSDP_SIZE=8
@@ -93,10 +96,19 @@ MODEL_ARGS=(
   +data.apply_chat_template_kwargs.enable_thinking=true
 )
 
+# pear_local addition (quantization experiment): KV_CACHE_DTYPE sets the replicas' KV cache dtype, e.g. fp8_e4m3
+# (FP8 at scale 1, as PEAR's own RTX 5090 deploy config uses). Unset: vLLM's auto, i.e. the model's bf16 (official).
+# Only the 16 full-attention layers have a KV cache; the 48 Gated DeltaNet layers keep their fixed state unchanged.
+KV_DTYPE_ARGS=()
+if [ -n "${KV_CACHE_DTYPE:-}" ]; then
+  KV_DTYPE_ARGS=("+actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_dtype=$KV_CACHE_DTYPE")
+fi
+
 MODEL_ROLLOUT_ARGS=(
   actor_rollout_ref.rollout.tensor_model_parallel_size="$TP"
   "${TRTLLM_ARGS[@]}"
   "${LMCACHE_ARGS[@]}"
+  "${KV_DTYPE_ARGS[@]}"
   # what a replica's engine takes of its GPUs: the weight sync's receiver (its NCCL buffers, 2 x the bucket, and
   # its merge buffer for the largest tensor) and the LMCache sidecar's CUDA context must fit in the rest
   actor_rollout_ref.rollout.standalone_gpu_memory_utilization=0.85

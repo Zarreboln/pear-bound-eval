@@ -207,6 +207,29 @@ sbatch --gres=gpu:8 \
 | `CTX_SUMMARY` | `1`: ask for a `Progress:` line each round |
 | `CTX_CAP` | context cap in tokens (`0`: none) |
 | `CTX_GEN_CAP` | generated tokens per episode (default 1M) |
+| `KV_CACHE_DTYPE` | KV cache dtype of the vLLM replicas, e.g. `fp8_e4m3`; unset: bf16 (official). See [Quantization](#quantization-fp8-kv-cache) |
+
+### Quantization: FP8 KV cache
+
+Results: [experiments/fp8_kv_cache.md](experiments/fp8_kv_cache.md).
+
+`KV_CACHE_DTYPE=fp8_e4m3` stores the KV cache of the 16 full-attention layers in FP8 (1 byte per value instead of
+2), at scale 1.0 (no calibration), as PEAR's own RTX 5090 deploy config does. The weights and the 48 Gated DeltaNet
+layers are unchanged. The model file passes it to vLLM as
+`+actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_dtype`; unset, the arguments are identical to the official ones.
+
+Caveat for timing: PEAR's Hopper decode kernel (`pear/models/qwen3_5/rollout/hopper/attention.py`) only runs on a
+bf16 KV cache, so FP8 runs use vLLM's standard attention path. Memory comparisons are valid; speed comparisons
+against bf16 runs also include this kernel difference.
+
+Score FP8 runs with `--kv-dtype fp8` so the KV GiB use 32 KiB per token:
+
+```bash
+python3 pear_local/score_eval.py <run dir> pear_local/ctx_dev.json --ref results/baseline_9100 --kv-dtype fp8
+```
+
+[`fp8_smoke.json`](pear_local/fp8_smoke.json): two short episodes (task 1 / initial state 8, task 7 / initial
+state 0; both succeed in run 9100) for a quick check that an FP8 job runs end to end.
 
 Notes:
 

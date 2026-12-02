@@ -8,7 +8,8 @@ Metrics (per episode, then mean over the set):
                    usable json block)
   peak context     the most tokens the model saw at once: the episode's peak_context_tokens when the run logs it (a
                    managed context), else prompt + response (the official loop never drops anything)
-  KV               peak context x 64 KiB (16 full-attention layers x 4 KV heads x 256 dims x K,V x bf16); the 48
+  KV               peak context x 64 KiB (16 full-attention layers x 4 KV heads x 256 dims x K,V x bf16), or x 32 KiB
+                   with --kv-dtype fp8 (an FP8 KV cache: 1 byte per value); the 48
                    linear-attention layers hold a fixed state per session, the same for every condition
   generated        tokens the model wrote (logged by managed runs; else reasoning + action + template): the
                    compute a condition spends
@@ -22,7 +23,9 @@ import json
 import math
 import random
 
-KV_BYTES_PER_TOKEN = 2 * 16 * 4 * 256 * 2
+# bytes per value of the KV cache: bf16 (official) or fp8 (KV_CACHE_DTYPE=fp8_e4m3 runs)
+KV_DTYPE_BYTES = {"bf16": 2, "fp8": 1}
+KV_BYTES_PER_TOKEN = 2 * 16 * 4 * 256 * KV_DTYPE_BYTES["bf16"]  # set from --kv-dtype in main
 CONTAINER_TASKS = {3, 5, 9}
 BOOT = 10000
 
@@ -117,7 +120,11 @@ if __name__ == "__main__":
     ap.add_argument("run")
     ap.add_argument("episodes")
     ap.add_argument("--ref")
+    ap.add_argument("--kv-dtype", choices=sorted(KV_DTYPE_BYTES), default="bf16",
+                    help="the run's KV cache dtype; fp8 for KV_CACHE_DTYPE=fp8_e4m3 runs (halves the KV GiB)")
     args = ap.parse_args()
+    KV_BYTES_PER_TOKEN = 2 * 16 * 4 * 256 * KV_DTYPE_BYTES[args.kv_dtype]
+    print(f"KV cache dtype: {args.kv_dtype} ({KV_BYTES_PER_TOKEN // 1024} KiB per token)")
     rng = random.Random(0)
     keys = episode_keys(args.episodes)
     rows = load(args.run, keys)
