@@ -7,6 +7,12 @@ Settings are `CTX_*` variables of `pear_local/context_loop.py` (unset = off). Ep
 hard LIBERO-Long episodes), **test** = `ctx_test.json` (tasks 0–9 × initial states 10–19, 100 episodes). Budget for all
 rows: 256k tokens of visible context plus 1M generated tokens per episode.
 
+## Pages
+
+[baseline](baseline.md) (full context, failure analysis, episode sets) · [k_and_summary](k_and_summary.md) · [test_set](test_set.md) ·
+[bounded_context_two_budgets](bounded_context_two_budgets.md) · [test_stepped_window](test_stepped_window.md) · [early_stop](early_stop.md) ·
+[spatial_oracle](spatial_oracle.md) · [window_forgetting](window_forgetting.md) · [window_observations](window_observations.md)
+
 ## Poster results
 
 | poster row | settings | dev run (job, commit) | test run (job, commit) | page |
