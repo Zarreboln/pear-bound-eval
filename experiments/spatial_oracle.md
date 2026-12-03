@@ -12,7 +12,7 @@ positions, Long task 8 goes from 4 to 21 of 25. Placing into containers is not f
 |---|---|
 | Method | each observation also carries the scene: the axis-aligned collision boxes of every object (0.1 cm) and fixture part (whole cm) in the arm's frame in the first observation, then the boxes that moved ≥ 0.5 cm after each action, plus the robot's contacts at the end of the last move. Privileged simulator state: an upper bound, not deployable |
 | Control | contact only (where the robot touched and was pushed back; deployable with force or tactile sensing) |
-| Code | [`pear_local/spatial_oracle/`](../pear_local/spatial_oracle/): `LiberoDevSpatialOracleEnv`, `LiberoDevContactEnv` (`sensing.py`) on `LiberoDevEnv` (`env.py`, development initial states in `init_states/`), subclasses of PEAR's `LiberoEnv`; PEAR itself is not edited |
+| Code | [`pear_bound/spatial_oracle.py`](../pear_bound/spatial_oracle.py): `LiberoDevSpatialOracleEnv`, `LiberoDevContactEnv` (`sensing.py`) on `LiberoDevEnv` (`env.py`, development initial states in `init_states/`), subclasses of PEAR's `LiberoEnv`; PEAR itself is not edited |
 | Episodes | development initial states, not LIBERO's evaluation trials 0–49 and not the team's dev / test sets: stage 1 `dev_hard` (35 episodes: Goal 0, 3, 5 and Long 3, 5, 8, 9 × trials 1000–1004); stage 2 Long 5 and 8 × fresh trials 1005–1029 (50 episodes, init states at `215df95`) |
 | Budget | 256k response tokens (PEAR's official rule) |
 | Test | stage 2 pre-registered on 2026-11-23 before the runs: exact two-sided sign test over the 50 pairs, α = 0.05 |
@@ -50,25 +50,16 @@ On Long 8 the oracle also halves the work: 74k response tokens per episode again
 
 ## How to reproduce
 
-PEAR loads an environment by the class name in `env_class`, which the episode file and the tool config both give.
-Its Ray workers and simulator servers import only from the PEAR checkout, so link the package into it once (as
-`context_loop.py` is linked into `pear/agent_loop/`):
+PEAR loads an environment by the class name in `env_class`, which the episode file and the tool config both give
+(`pear_bound.envs.spatial_oracle...`); the presets set the tool config. One batch, Long task 8, states 1005–1029:
 
 ```bash
-ln -s "$PWD/pear_local/spatial_oracle" "$PEAR_DIR/spatial_oracle"
+./run.sh spatial_oracle   episodes/oracle/long8_oracle_more.json   long8_oracle   --gres=gpu:8
+./run.sh spatial_baseline episodes/oracle/long8_baseline_more.json long8_baseline --gres=gpu:8
 ```
 
-Then, from the PEAR checkout (one batch: Long task 8, states 1005–1029):
-
-```bash
-O=<this repository>/pear_local/spatial_oracle
-EPISODES=$O/episodes/long8_oracle_more.json \
-  bash examples/eval/eval_libero.sh actor_rollout_ref.rollout.multi_turn.tool_config_path=$O/configs/tool_config_spatial_oracle.yaml
-```
-
-Baseline: `long8_baseline_more.json` with `configs/tool_config.yaml`; contact only: `dev_hard_contact.json` with
-`configs/tool_config_contact.yaml`. `check_env.py` checks on CPU that the development states differ from the official
-ones; `make_init_states.py` is how they were sampled.
+Contact only: preset `spatial_contact` with `episodes/oracle/dev_hard_contact.json`. `check_env.py` checks on CPU
+that the development states differ from the official ones; `make_init_states.py` is how they were sampled.
 
 Imports checked against PEAR `d604856` on 2026-12-02; not yet run end to end from this repository. The published runs
 used the same code under `engaging/dev/` in Jiapeng's PEAR fork (class `engaging.dev.sensing.LiberoDevOracleEnv`).
@@ -76,7 +67,7 @@ used the same code under `engaging/dev/` in Jiapeng's PEAR fork (class `engaging
 output; Python ≥ 3.8):
 
 ```bash
-python3 pear_local/spatial_oracle/score.py \
+python3 studies/spatial_oracle/sign_test.py \
   --oracle   <runs>/eval-long5_oracle_more <runs>/eval-long8_oracle_more \
   --baseline <runs>/eval-dev_confirm_baseline <runs>/eval-long5_baseline_more <runs>/eval-long8_baseline_more
 ```

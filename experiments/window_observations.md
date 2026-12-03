@@ -1,5 +1,9 @@
 # Experiment: a window that keeps observations, on the development set
 
+> **Code.** The forgetting options (`CTX_SURVIVE`, `CTX_REPLAY`) and this page's scripts are not in the release's
+> loop; they are at commit `a3f8646`, `pear_local/bound_context/forgetting/` (and `pear_local/context_loop.py`).
+> The results files are in `results/window_forgetting/`.
+
 Status: **done** (2026-11-30). Everything up to "Results" was written and committed (bcbd44b) before any job of it.
 
 **Question.** When the context passes 32k tokens, is it better to keep the newest observations (images and arm state)
@@ -36,7 +40,7 @@ The existing runs used the loop of f55e8b4. This run uses the loop of branch `wi
 
 | | |
 |---|---|
-| Episodes | [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json), 50 episodes (official initial states 0–9), one sample each |
+| Episodes | [`dev.json`](../episodes/dev.json), 50 episodes (official initial states 0–9), one sample each |
 | Budgets | run under the visible-context rule (256k visible, 1M generated); scored under it and under the cumulative rule (`--spend-cap 256000`) |
 | Hardware | 2×B200, one TP2 replica, mit_normal_gpu; nodes node5502-c1, node5701-c1, node5702-c1, node5800-c1 excluded |
 
@@ -59,7 +63,7 @@ action. Its successes are not counted.
 
 Same plan as [test_stepped_window.md](test_stepped_window.md), against the fresh full-context run `test_full` (59/100):
 
-- Episodes `ctx_test.json` (100), run as two jobs of 50 into one run directory.
+- Episodes `test.json` (100), run as two jobs of 50 into one run directory.
 - Primary: exact McNemar per budget, p below 0.025 counts as a difference. "No worse" only if the lower end of the
   bootstrap 95% CI of the difference is above −10 points.
 - The test set has already been used for the stepped window and for three more windows (reset 32k, stepped 16k to 4k,

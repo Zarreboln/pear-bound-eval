@@ -24,67 +24,71 @@ Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learni
 LIBERO-Long, official PEAR LIBERO-only checkpoint and decoding. Hard dev: 50 episodes chosen for long reasoning;
 test: tasks 0–9 × initial states 10–19, used for final numbers only.
 
-| method | settings | success, hard dev (50) | success, test (100) | peak KV, test | KV reads / episode, test |
+| method | `./run.sh` name | success, hard dev (50) | success, test (100) | peak KV, test | KV reads / episode, test |
 |---|---|---|---|---|---|
-| Full context | – | 14 | 59 | 7.5 GiB | 757 TB |
-| Early stop | `CTX_STOP_LONG=16000x2` | 13 | 56 | 4.4 GiB | 217 TB |
-| Keep no old reasoning | `CTX_K=0` | 2 | 11 | 3.3 GiB | 479 TB |
-| … + progress note | `CTX_K=0 CTX_SUMMARY=1` | 1 | 17 | 4.9 GiB | 1,090 TB |
-| Keep the last reasoning | `CTX_K=1` | 10 | 28 | 4.9 GiB | 949 TB |
-| … + progress note | `CTX_K=1 CTX_SUMMARY=1` | 14 | 42 | 5.9 GiB | 1,498 TB |
-| Reset at 32k | `CTX_CAP=32000 CTX_CAP_KEEP=0` | 17 | 50 | 2.9 GiB | 300 TB |
-| Stepped window 64k → 16k | `CTX_CAP=64000 CTX_CAP_KEEP=16000` | 18 | 54 | 4.3 GiB | 598 TB |
-| Stepped window 32k → 8k | `CTX_CAP=32000 CTX_CAP_KEEP=8000` | 19 | 49 | 2.8 GiB | 296 TB |
-| Stepped window 16k → 4k | `CTX_CAP=16000 CTX_CAP_KEEP=4000` | 16 | 45 | 2.1 GiB | 201 TB |
-| Self-manage | `CTX_MANAGER=self` | 20 | 49 | 4.0 GiB | 1,240 TB (with the manager) |
+| Full context | `full` | 14 | 59 | 7.5 GiB | 757 TB |
+| Early stop | `early_stop` | 13 | 56 | 4.4 GiB | 217 TB |
+| Keep no old reasoning | `evict_k0` | 2 | 11 | 3.3 GiB | 479 TB |
+| … + progress note | `evict_k0_note` | 1 | 17 | 4.9 GiB | 1,090 TB |
+| Keep the last reasoning | `evict_k1` | 10 | 28 | 4.9 GiB | 949 TB |
+| … + progress note | `evict_k1_note` | 14 | 42 | 5.9 GiB | 1,498 TB |
+| Reset at 32k | `reset_32k` | 17 | 50 | 2.9 GiB | 300 TB |
+| Stepped window 64k → 16k | `step_64k_16k` | 18 | 54 | 4.3 GiB | 598 TB |
+| Stepped window 32k → 8k | `step_32k_8k` | 19 | 49 | 2.8 GiB | 296 TB |
+| Stepped window 16k → 4k | `step_16k_4k` | 16 | 45 | 2.1 GiB | 201 TB |
+| Self-manage | `self_manage` | 20 | 49 | 4.0 GiB | 1,240 TB (with the manager) |
 
-Peak KV and KV reads are means per episode. Every number, its run, job and code commit: [experiments/README.md](experiments/README.md).
+Each row is one line of [`methods.txt`](methods.txt) (its settings) and one `./run.sh <name>` run;
+[`score.py`](score.py) prints the row's numbers. The early-stop row is scored on the full-context run
+(`score.py <full run> --stop-long 16000x2`), which equals running `early_stop` (checked in `tests/`). Peak KV
+and KV reads are means per episode. Every number, its run, job and code commit: [experiments/README.md](experiments/README.md).
 
 ## Installation
 
-The extension runs on PEAR at commit `d604856` (vLLM 0.28.0); newer PEAR is not supported.
+PEAR is a submodule pinned at commit `d604856` (vLLM 0.28.0); this extension does not edit it.
 
 ```bash
-git clone https://github.com/mit-han-lab/pear ~/code/pear && git -C ~/code/pear checkout d604856
-# install PEAR and its LIBERO environment as PEAR's README describes
-git clone https://github.com/Zarreboln/pear-bound-eval ~/code/pear-bound
-ln -s ~/code/pear-bound/pear_local ~/code/pear_local
-ln -s ~/code/pear_local/context_loop.py ~/code/pear/pear/agent_loop/context_loop.py
+git clone --recursive https://github.com/Zarreboln/pear-bound-eval pear-bound
+cd pear-bound/third_party/pear   # install PEAR and its LIBERO environment as PEAR's README describes
 ```
 
-Set `WORK_DIR` (environments, checkpoint, runs) in [`pear_local/run/env.sh`](pear_local/run/env.sh).
+Set `WORK_DIR` (environments, model weights, runs) in [`tools/env.sh`](tools/env.sh).
 
 ## Usage
 
-Run a method on an episode set, then score it against the full context:
+Reproduce a row of the table: run its method, then score the run.
 
 ```bash
-P=$HOME/code/pear_local
-sbatch --gres=gpu:8 --export=ALL,MODEL_FILE=$P/run/qwen3_8_27b_pear_libonly.sh,EPISODES=$P/episodes/ctx_test.json,TAG=test_step32k_8k,CTX_K=-1,CTX_CAP=32000,CTX_CAP_KEEP=8000 \
-    $P/run/eval_long.sbatch
-python3 pear_local/score/analyze_run.py <run dir> <model dir>
-python3 pear_local/score/score_eval.py <run dir> pear_local/episodes/ctx_test.json --ref <full-context run dir>
+./run.sh list                                                       # the methods (methods.txt)
+./run.sh full       episodes/test.json test_full       --gres=gpu:8
+./run.sh early_stop episodes/test.json test_early_stop --gres=gpu:8
+python score.py <runs>/test_early_stop_<job> --ref <runs>/test_full_<job>   # the row's numbers
+./videos.sh <runs>/test_early_stop_<job>                            # optional: the episodes as videos (CPU)
 ```
 
-Settings, cluster notes and the scoring output: [docs/usage.md](docs/usage.md).
+Settings, the scoring output and cluster notes: [docs/usage.md](docs/usage.md).
 
 ## Repository layout
 
 ```
-pear_local/
-  context_loop.py      the agent loop PEAR loads; every method is off unless its CTX_* setting is set
-  evict_reasoning/     keep the last k rounds' reasoning, progress notes
-  bound_context/       sliding cap, reset and stepped windows (forgetting/: research options)
-  early_stop/          early stop, per-round reasoning cap
-  self_manage/         the policy rewrites its own history
-  spatial_oracle/      LIBERO environments that add object boxes (an upper bound)
-  run/  score/  episodes/  tests/  analysis/
-experiments/           one page per experiment, indexed in experiments/README.md
-results/               scored runs
+methods.txt      every method of the table: its name, its settings, its README row
+run.sh           run one method on an episode file (a Slurm job)
+score.py         a run -> its row of the table: success, peak KV, KV reads; --ref for the paired comparison
+videos.sh        a run's episodes as videos
+pear_bound/      the code PEAR loads
+  loop.py          the agent loop: each round, rebuild the prompt and apply the method
+  methods.py       the context methods and their settings: evict reasoning, window, early stop, reasoning cap
+  self_manage.py   self-management (manager.py: the manager; needs the CLM harness)
+  spatial_oracle.py  LIBERO environments that add contacts and object positions
+configs/         PEAR's model files, the agent-loop file, the spatial oracle's tool configs and initial states
+episodes/        dev.json (50 hard development episodes), test.json (100), oracle/
+tools/           what run.sh and videos.sh call: the Slurm job, paths, resume, video replay
+tests/           with every method off, the prompt equals PEAR's token for token
+studies/         scripts behind single experiment pages (rule search, prefix reuse, failure analysis, oracle test)
+experiments/     one page per experiment, indexed in experiments/README.md
+results/         scored runs
+third_party/pear PEAR, pinned
 ```
-
-With every setting off, the rebuilt prompt equals PEAR's official prompt token for token
-([`pear_local/tests/`](pear_local/tests/)).
 
 ## Acknowledgements
 

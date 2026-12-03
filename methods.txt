@@ -1,0 +1,20 @@
+# Every method of the results table, by name. run.sh reads this file: the name, then the settings (CTX_* select the
+# context methods of pear_bound/methods.py; TOOL_CONFIG selects another environment), then the README row.
+# A new method or variant is a new line. "-": PEAR unchanged.
+#
+# name              settings                                                   README row
+full                -                                                          Full context
+early_stop          CTX_K=-1 CTX_STOP_LONG=16000x2                             Early stop
+evict_k0            CTX_K=0                                                    Keep no old reasoning
+evict_k0_note       CTX_K=0 CTX_SUMMARY=1                                      Keep no old reasoning + progress note
+evict_k1            CTX_K=1                                                    Keep the last reasoning
+evict_k1_note       CTX_K=1 CTX_SUMMARY=1                                      Keep the last reasoning + progress note
+reset_32k           CTX_K=-1 CTX_CAP=32000 CTX_CAP_KEEP=0                      Reset at 32k
+step_64k_16k        CTX_K=-1 CTX_CAP=64000 CTX_CAP_KEEP=16000                  Stepped window 64k -> 16k
+step_32k_8k         CTX_K=-1 CTX_CAP=32000 CTX_CAP_KEEP=8000                   Stepped window 32k -> 8k
+step_16k_4k         CTX_K=-1 CTX_CAP=16000 CTX_CAP_KEEP=4000                   Stepped window 16k -> 4k
+self_manage         CTX_K=-1 CTX_MANAGER=self                                  Self-manage (needs CTX_CLM_PATH)
+think_cap           CTX_K=-1 CTX_THINK_CAP=16000                               (development set only)
+spatial_oracle      TOOL_CONFIG=configs/spatial_oracle/tool_config_oracle.yaml    Spatial oracle (episodes/oracle/)
+spatial_baseline    TOOL_CONFIG=configs/spatial_oracle/tool_config_baseline.yaml  Spatial oracle's baseline
+spatial_contact     TOOL_CONFIG=configs/spatial_oracle/tool_config_contact.yaml   Spatial oracle, contacts only

@@ -6,7 +6,7 @@ that says how to run each one, and an experiment index that ties every poster nu
 ## Steps
 
 - [ ] **Merge** Jiapeng's branches (`window-observations`, `bounded-context-methods`) into `release`: early stop,
-  reset and stepped windows, the extra caps, and their experiment pages. Resolve the conflicts in `context_loop.py`,
+  reset and stepped windows, the extra caps, and their experiment pages. Resolve the conflicts in `pear_bound/loop.py`,
   `score_eval.py`, `analyze_run.py` and the README. After the merge, make `CTX_MANAGER` refuse (or ignore, as the
   README says) `CTX_CAP_KEEP` and `CTX_SURVIVE` too, and check that groups B and C work with the manager.
 - [ ] **Check** that nothing changed for published runs: the CPU tests of both sides pass (`ctx_probe.py`,

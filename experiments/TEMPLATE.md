@@ -10,8 +10,8 @@
 |---|---|
 | Method | <what changes, in words> |
 | Settings | `CTX_...=...` (all others off) |
-| Code | `pear_local/<file>` at commit `<hash>` |
-| Episodes | development set (`ctx_dev.json`) / test set (`ctx_test.json`) / other: <file> |
+| Code | `pear_bound/<file>` at commit `<hash>` |
+| Episodes | development set (`dev.json`) / test set (`test.json`) / other: <file> |
 | Reference | full context on the same episodes: run `<name>` |
 | Runs | `<run name>` (job <id>), … |
 | Hardware | <GPUs, replicas> |
@@ -25,9 +25,8 @@
 ## How to reproduce
 
 ```bash
-TAG=<run name> EPISODES=pear_local/episodes/ctx_dev.json CTX_...=... sbatch pear_local/run/eval_long.sbatch
-python3 pear_local/score/analyze_run.py <run dir> <model dir>
-python3 pear_local/score/score_eval.py <run dir> pear_local/episodes/ctx_dev.json --ref <reference run dir>
+./run.sh <method> episodes/dev.json <run name>    # a new method: a new line in methods.txt
+python score.py <run dir> --ref <reference run dir>
 ```
 
 ## Notes

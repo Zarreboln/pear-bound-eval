@@ -1,0 +1,171 @@
+{
+ "env_class": "pear_bound.spatial_oracle.LiberoDevSpatialOracleEnv",
+ "data_source": "suite",
+ "env": [
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    0
+   ],
+   "trial_id": [
+    1000
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    0
+   ],
+   "trial_id": [
+    1001
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    0
+   ],
+   "trial_id": [
+    1002
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    0
+   ],
+   "trial_id": [
+    1003
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    0
+   ],
+   "trial_id": [
+    1004
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    3
+   ],
+   "trial_id": [
+    1000
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    3
+   ],
+   "trial_id": [
+    1001
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    3
+   ],
+   "trial_id": [
+    1002
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    3
+   ],
+   "trial_id": [
+    1003
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    3
+   ],
+   "trial_id": [
+    1004
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    5
+   ],
+   "trial_id": [
+    1000
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    5
+   ],
+   "trial_id": [
+    1001
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    5
+   ],
+   "trial_id": [
+    1002
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    5
+   ],
+   "trial_id": [
+    1003
+   ]
+  },
+  {
+   "suite": [
+    "libero_goal"
+   ],
+   "task_id": [
+    5
+   ],
+   "trial_id": [
+    1004
+   ]
+  }
+ ]
+}

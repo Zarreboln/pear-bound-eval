@@ -8,14 +8,14 @@ does it save? Does a one-line outcome summary per round help?
 
 | | |
 |---|---|
-| Method | [`context_loop.py`](../pear_local/context_loop.py) (see [Method implementation](../README.md#method-implementation)) |
+| Method | [`pear_bound/loop.py`](../pear_bound/loop.py) (see [Method implementation](../README.md#method-implementation)) |
 | Conditions | *k* ∈ {0, 1} × outcome summary off / on |
 | *k* = 0 | no past reasoning is kept |
 | *k* = 1 | the previous round's reasoning is kept; older reasoning is removed |
 | Outcome summary | the system prompt asks for one line starting with `Progress:` after the thinking and before the action; the line stays when the reasoning is removed |
 | Not used | context cap *C*; per-round reasoning cap (not implemented yet) |
 | Budget | 256k tokens of visible context (the official rule for the full context), plus a cap of 1M generated tokens per episode |
-| Episodes | the development set, [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json): 50 episodes of LIBERO-Long |
+| Episodes | the development set, [`dev.json`](../episodes/dev.json): 50 episodes of LIBERO-Long |
 | Reference | full context, run 9100, on the same 50 episodes (no re-run, so the comparison slightly favors the full context) |
 | Model and decoding | official PEAR LIBERO-only checkpoint and settings ([Setup](../README.md#setup)) |
 | Hardware | 8×H100 per job (two TP4 replicas), one job per machine |
@@ -52,7 +52,7 @@ summary: 1; *k* = 1 with summary: 10).
   round's prompt and response, divided by its prompt length, summed over all rounds of all episodes (token-weighted).
   It is the share of each prompt that a perfect prefix cache could reuse, so it does not depend on the server's state
   (preemption, restarts, other jobs on the same engine). Computed with
-  [`ideal_reuse.py`](../pear_local/score/ideal_reuse.py) from the per-round lengths in each episode's `ctx` record.
+  [`prefix_reuse.py`](../studies/prefix_reuse.py) from the per-round lengths in each episode's `ctx` record.
 
 ## Findings
 
@@ -88,15 +88,14 @@ Each results folder has:
 To reproduce the tables:
 
 ```bash
-python3 pear_local/score/score_eval.py results/dev_k1_summary_9455 pear_local/episodes/ctx_dev.json --ref results/baseline_9100
+python score.py results/dev_k1_summary_9455 --episodes episodes/dev.json --ref results/baseline_9100
 ```
 
-To run a condition (see [Running an evaluation](../README.md#running-an-evaluation)):
+To run a condition (presets `evict_k0`, `evict_k0_note`, `evict_k1`, `evict_k1_note`; see [docs/usage.md](../docs/usage.md#running-an-evaluation)):
 
 ```bash
-sbatch --gres=gpu:8 \
-    --export=ALL,MODEL_FILE=$HOME/code/pear_local/run/qwen3_8_27b_pear_libonly.sh,EPISODES=$HOME/code/pear_local/episodes/ctx_dev.json,TAG=ctxdev_k1_sum1,CTX_K=1,CTX_SUMMARY=1 \
-    pear_local/run/eval_long.sbatch
+./run.sh evict_k1_note episodes/dev.json dev_k1_note --gres=gpu:8
+python score.py <runs>/dev_k1_note_<job> --ref <runs>/dev_full_<job>
 ```
 
 ## Compute

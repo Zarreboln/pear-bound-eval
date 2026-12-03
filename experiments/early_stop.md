@@ -11,13 +11,13 @@ Stopping them keeps 56 of 59 test successes with 71% fewer KV reads, more than a
 | | |
 |---|---|
 | Method | end the episode (end reason `budget`) after the second round with ≥ 16,000 reasoning tokens; that round still acts |
-| Settings | offline: `score_eval.py --stop-long 16000x2` on a recorded full-context run; online: `CTX_STOP_LONG=16000x2` |
-| Code | `pear_local/score/score_eval.py` (`cut()`, added in `6eb20b7`); online rule in `pear_local/context_loop.py` |
-| Episodes | development set (`ctx_dev.json`, 50) and test set (`ctx_test.json`, 100) |
+| Settings | offline: `score.py --stop-long 16000x2` on a recorded full-context run; online: `CTX_STOP_LONG=16000x2` |
+| Code | `score.py` (`cut()`, added in `6eb20b7`); online rule in `pear_bound/loop.py` |
+| Episodes | development set (`dev.json`, 50) and test set (`test.json`, 100) |
 | Reference | full context on the same episodes: `dev_full` (job 30305795, `0a6cae1`), `test_full` (jobs 30427761 + 30427763, `f55e8b4`) |
 | Runs | none of its own: the rule is applied to the reference runs |
 | Hardware | the reference runs: 2×B200, TP2 |
-| Rule chosen | 2026-11-22, by scoring candidate rules on earlier recorded full-context runs (`early_stop.py`, Jiapeng's PEAR fork), before the test runs existed; which episodes those runs used is to be confirmed |
+| Rule chosen | 2026-11-22, by scoring candidate rules on earlier recorded full-context runs ([`early_stop_rule.py`](../studies/early_stop_rule.py)), before the test runs existed; which episodes those runs used is to be confirmed |
 
 **Why offline is exact.** Stopping only truncates an episode: up to the stop, the online run sees the same prompts as
 the full-context run, so the recorded rounds are what the online run would generate (in distribution). An episode that
@@ -46,12 +46,16 @@ The successes lost (round the rule fires / rounds the episode took): dev 13 / 16
 ## How to reproduce
 
 ```bash
-python3 pear_local/score/score_eval.py <runs>/dev_full  pear_local/episodes/ctx_dev.json  --stop-long 16000x2
-python3 pear_local/score/score_eval.py <runs>/test_full pear_local/episodes/ctx_test.json --stop-long 16000x2
-python3 pear_local/score/score_eval.py <runs>/test_full pear_local/episodes/ctx_test.json                     # full context
+python3 score.py <runs>/dev_full  episodes/dev.json  --stop-long 16000x2
+python score.py <runs>/test_full --episodes episodes/test.json --stop-long 16000x2
+python score.py <runs>/test_full --episodes episodes/test.json                     # full context
 ```
 
-KV reads come from `efficiency_metrics.py` (to be added to `pear_local/`).
+KV reads, peak KV and generated tokens per episode (the last three columns):
+
+```bash
+python3 score.py <runs>/test_full --stop-long 16000x2
+```
 
 ## Notes
 

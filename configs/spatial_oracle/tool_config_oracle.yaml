@@ -1,0 +1,10 @@
+# As PEAR's pear/envs/libero/configs/tool_config.yaml, for the development episodes (pear_bound/spatial_oracle.py):
+# and its servers); the config dict reaches EnvironmentTool. Its variables are resolved by OmegaConf when the file is
+# loaded.
+tools:
+  - class_name: pear.envs.tool.EnvironmentTool
+    config:
+      type: native
+      env_class: pear_bound.spatial_oracle.LiberoDevSpatialOracleEnv  # development states, observations with contacts and the scene geometry (privileged) (pear_bound/spatial_oracle.py)
+      # its servers: one per slot the rollout machines offer as libero (scripts/start_ray_node.sh)
+      log_dir: ${oc.env:PEAR_LOG_DIR}            # the servers' logs and the tool's call log (the recipe: $RUN/sim)

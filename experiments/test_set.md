@@ -8,11 +8,11 @@ compare the full context with reasoning eviction (*k* ∈ {0, 1} × outcome summ
 
 | | |
 |---|---|
-| Method | [`context_loop.py`](../pear_local/context_loop.py); self-management in [`ctx_manager.py`](../pear_local/self_manage/ctx_manager.py) |
+| Method | [`pear_bound/loop.py`](../pear_bound/loop.py); self-management in [`manager.py`](../pear_bound/manager.py) |
 | Reasoning eviction | *k* ∈ {0, 1} × outcome summary off / on, as on the development set |
 | Self-management | after every round, PEAR itself is given its history and may rewrite it with shell commands (for example into a structured note: task and progress, object positions, camera axes, failures, plan); the system prompt and the first observation are never edited; context budget 28,672 tokens, up to 3 edits per round |
 | Budget | 256k tokens of visible context (the official rule for the full context), plus a cap of 1M generated tokens per episode |
-| Episodes | test set, [`ctx_test.json`](../pear_local/episodes/ctx_test.json): 100 episodes of LIBERO-Long (tasks 0–9 × initial states 10–19); self-management also on the development set, [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json) (50 episodes) |
+| Episodes | test set, [`test.json`](../episodes/test.json): 100 episodes of LIBERO-Long (tasks 0–9 × initial states 10–19); self-management also on the development set, [`dev.json`](../episodes/dev.json) (50 episodes) |
 | Reference | full context on the same episodes: run 9456 (test) and run 9100 (development) |
 | Model and decoding | official PEAR LIBERO-only checkpoint and settings ([Setup](../README.md#setup)) |
 | Hardware | H100 GPUs, TP4 replicas, 32 episodes per replica |
@@ -49,7 +49,7 @@ McNemar test.
   per round.
 - **Ideal prefix reuse**: for every round after the first, the longest common prefix of its prompt with the previous
   round's prompt and response, divided by its prompt length, summed over all rounds (token-weighted); computed with
-  [`ideal_reuse.py`](../pear_local/score/ideal_reuse.py). For self-management it is estimated from the per-round edit flags:
+  [`prefix_reuse.py`](../studies/prefix_reuse.py). For self-management it is estimated from the per-round edit flags:
   in a round the manager left alone, the previous observation's two images become a text placeholder (the prompt grows
   by exactly the previous round's tokens + 620 − 521), so the prefix is reused up to those images; the manager rewrites
   the context in 21% of rounds, and a rewritten round reuses only the system prompt and the first observation. "PEAR + manager" also counts the manager's prompts.
@@ -96,12 +96,12 @@ Each results folder has `analysis/episodes.json` (per-episode outcome, end reaso
 `eval_0.jsonl.gz` (the eval dump; its `ctx` record has the per-round generated, reasoning and context lengths, and for
 self-management the manager's log).
 
-The conditions ran mixed in the same jobs (each episode names its own settings); [`split_run.py`](../pear_local/run/split_run.py)
+The conditions ran mixed in the same jobs (each episode names its own settings); [`split_run.py`](../studies/split_mixed_run.py)
 splits a mixed run into one folder per condition. To reproduce the tables:
 
 ```bash
-python3 pear_local/score/score_eval.py results/test_k1_summary pear_local/episodes/ctx_test.json --ref results/test_full_9456
-python3 pear_local/score/ideal_reuse.py <tokenizer dir> test=results/test_k1_summary/eval_0.jsonl.gz
+python score.py results/test_k1_summary --episodes episodes/test.json --ref results/test_full_9456
+python3 studies/prefix_reuse.py <tokenizer dir> test=results/test_k1_summary/eval_0.jsonl.gz
 ```
 
 ## Compute

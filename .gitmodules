@@ -1,0 +1,4 @@
+[submodule "third_party/pear"]
+	path = third_party/pear
+	url = https://github.com/mit-han-lab/pear
+	ignore = untracked

@@ -53,16 +53,16 @@ Compared with successful episodes, failed ones have a much higher empty-grasp ra
 
 | set | file | episodes | used for |
 |---|---|---|---|
-| Baseline | [`libero_long_first10.json`](../pear_local/episodes/libero_long_first10.json) | tasks 0–9 × initial states 0–9 (100) | the full-context run above |
-| Development | [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json) | 50 | choosing design settings (*k*, *C*) |
-| Test | [`ctx_test.json`](../pear_local/episodes/ctx_test.json) | tasks 0–9 × initial states 10–19 (100) | final results only |
+| Baseline | [`libero_long_first10.json`](../episodes/libero_long_first10.json) | tasks 0–9 × initial states 0–9 (100) | the full-context run above |
+| Development | [`dev.json`](../episodes/dev.json) | 50 | choosing design settings (*k*, *C*) |
+| Test | [`test.json`](../episodes/test.json) | tasks 0–9 × initial states 10–19 (100) | final results only |
 
 The development set contains:
 
 - the 35 episodes of run 9100 that ran out of budget;
 - the 15 successful episodes with the most response tokens.
 
-[`make_sets.py`](../pear_local/episodes/make_sets.py) writes both files from run 9100.
+[`make_sets.py`](../episodes/make_sets.py) writes both files from run 9100.
 
 The full-context baseline scores 30.0% [18.0, 44.0] on the development set, with a mean peak KV cache of 12.30 GiB.
 

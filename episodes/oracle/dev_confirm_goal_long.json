@@ -1,0 +1,9 @@
+{
+  "env_class": "pear_bound.spatial_oracle.LiberoDevEnv",
+  "data_source": "suite",
+  "env": {
+    "suite": ["libero_goal", "libero_10"],
+    "task_id": "0-9",
+    "trial_id": "1005-1009"
+  }
+}

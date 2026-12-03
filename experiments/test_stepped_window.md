@@ -19,7 +19,7 @@ development gap is likely to be optimistic. The development set is also selected
 
 | | |
 |---|---|
-| Episodes | [`ctx_test.json`](../pear_local/episodes/ctx_test.json): tasks 0–9 × initial states 10–19 (100), one sample each |
+| Episodes | [`test.json`](../episodes/test.json): tasks 0–9 × initial states 10–19 (100), one sample each |
 | Code | the loop of f55e8b4, unchanged from the development runs; nothing is tuned on this set |
 | Reference | a fresh full-context run on the same hardware. Job 9456 (54/100, 8×H100, official loop) is reported next to it as a second sample of the full context, not as the reference |
 | Budgets | as before: run once under the visible-context rule (256k visible, 1M generated), score under it and under the cumulative rule (256k response tokens) |
@@ -42,7 +42,7 @@ If a job fails, its finished episodes are kept, the rest are run again, and the 
 ## Results
 
 Written 2026-11-26, after all 100 episodes of both runs were in (jobs 30427761, 30427763, 30438841, 30438842; no job
-failed, no episode restarted). Scored with `score_eval.py --ref` against the fresh full-context run.
+failed, no episode restarted). Scored with `score.py --ref` against the fresh full-context run.
 
 | | full context | stepped 32k to 8k |
 |---|---|---|
@@ -65,7 +65,7 @@ average (full context: 305 and 3.7k).
 
 **Early stop, as planned** (window with `--spend-cap 256000 --stop-long 16000x2` against the full context at
 `--spend-cap 256000`): 48 against 59, gained 5, lost 16, p = 0.027, at 61k generated tokens per episode against 105k.
-Not a planned primary test, and worse than the window alone. `score_eval.py --ref` applies the stop to the reference
+Not a planned primary test, and worse than the window alone. `score.py --ref` applies the stop to the reference
 as well; scored that way it is 48 against 56, -8 points [-16, 0], p = 0.096.
 
 **Conclusion.** The development result did not hold on the test set. The stepped window saves memory (37% of the mean

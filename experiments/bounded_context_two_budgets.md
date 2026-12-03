@@ -16,7 +16,7 @@ round, and is it still as good as the full context when every condition gets the
 | question it answers | can the task be done from little context, given enough work? | at equal work, who solves more? |
 
 Every condition runs **once, under the visible-context rule**, and is scored under both: the model is never told its
-budget, so the cumulative rule only cuts the recorded episode short. `score_eval.py --spend-cap 256000` does this from
+budget, so the cumulative rule only cuts the recorded episode short. `score.py --spend-cap 256000` does this from
 the per-round record; `ctx_methods_test.py` checks that it equals running with `CTX_SPEND_CAP=256000`. Wall-clock time
 can be reported for the visible-context rule only, since no run stops at the cumulative cap.
 
@@ -36,8 +36,8 @@ after two rounds of at least 16k reasoning tokens (`--stop-long 16000x2`, online
 
 | | |
 |---|---|
-| Episodes | the development set, [`ctx_dev.json`](../pear_local/episodes/ctx_dev.json) (50 episodes). The test set is not used |
-| Reference | the full-context run of this page. It is a fresh run of every episode, so it does not share run 9100's selection: `ctx_dev.json` was picked from run 9100's failures and longest successes |
+| Episodes | the development set, [`dev.json`](../episodes/dev.json) (50 episodes). The test set is not used |
+| Reference | the full-context run of this page. It is a fresh run of every episode, so it does not share run 9100's selection: `dev.json` was picked from run 9100's failures and longest successes |
 | Where the settings come from | 32k, 8k, 16k and 2 rounds: earlier runs on other initial states (LIBERO-Goal and -Long, 1000-1029), disjoint from both sets here |
 | Model and decoding | official PEAR LIBERO-only checkpoint and settings |
 | Hardware | 2×B200, one TP2 replica, 24 episodes in flight, for every condition. Success and token counts compare with the H100 runs; times do not |

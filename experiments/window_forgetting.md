@@ -1,5 +1,9 @@
 # Experiment: what may a 32k-to-8k context cut forget?
 
+> **Code.** The forgetting options (`CTX_SURVIVE`, `CTX_REPLAY`) and this page's scripts are not in the release's
+> loop; they are at commit `a3f8646`, `pear_local/bound_context/forgetting/` (and `pear_local/context_loop.py`).
+> The results files are in `results/window_forgetting/`.
+
 Status: **done** (2026-11-29). Plan and code committed before any GPU job of it; one smoke job, then the full batch
 (see "Results"). The test set is never used.
 
@@ -182,10 +186,7 @@ they are a run's outputs, on the cluster's scratch.
 
 ### Full batch (jobs 30877061-30877070, 2026-11-28/29, eight 2×B200 jobs, 8.4 h of jobs, about 17 GPU-hours)
 
-![window forgetting](figures/window_forgetting.png)
-
-Legend: `figures/window_forgetting.legend.md`. Numbers: `window_forgetting_results.json` (from
-`forgetting_analyze.py`; figure from `forgetting_figure.py`). 45 start states, 900 continuations, every one with the
+Numbers: `window_forgetting_results.json` (from `forgetting_analyze.py`). 45 start states, 900 continuations, every one with the
 expected count (135 or 90 per condition); all replayed rounds equal the record (2037/2037 per three-sample condition,
 1358/1358 per two-sample one).
 
