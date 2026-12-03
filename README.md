@@ -8,6 +8,14 @@ on LIBERO-Long.
 
 Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learning Computing
 
+## Demo
+
+https://github.com/user-attachments/assets/b474b2bf-e946-497c-85ec-b75132dcb36d
+
+One test episode (task 4, trial 15), full context against the stepped window (32k → 8k), each replayed on the
+evaluation's engine among 31 sessions of its own method. Both succeed; the window finishes in 9.9 min against 24.7 min.
+Shown 30× faster. Details: [results/demo/task4_trial15.legend.md](results/demo/task4_trial15.legend.md).
+
 ## Findings
 
 - **Stopping early beats remembering less.** Ending episodes stuck in long reasoning keeps nearly every success and
