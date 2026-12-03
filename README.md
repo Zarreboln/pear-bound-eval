@@ -68,28 +68,6 @@ python score.py <runs>/test_early_stop_<job> --ref <runs>/test_full_<job>   # th
 
 Settings, the scoring output and cluster notes: [docs/usage.md](docs/usage.md).
 
-## Repository layout
-
-```
-methods.txt      every method of the table: its name, its settings, its README row
-run.sh           run one method on an episode file (a Slurm job)
-score.py         a run -> its row of the table: success, peak KV, KV reads; --ref for the paired comparison
-videos.sh        a run's episodes as videos
-pear_bound/      the code PEAR loads
-  loop.py          the agent loop: each round, rebuild the prompt and apply the method
-  methods.py       the context methods and their settings: evict reasoning, window, early stop, reasoning cap
-  self_manage.py   self-management (manager.py: the manager; needs the CLM harness)
-  spatial_oracle.py  LIBERO environments that add contacts and object positions
-configs/         PEAR's model files, the agent-loop file, the spatial oracle's tool configs and initial states
-episodes/        dev.json (50 hard development episodes), test.json (100), oracle/
-tools/           what run.sh and videos.sh call: the Slurm job, paths, resume, video replay
-tests/           with every method off, the prompt equals PEAR's token for token
-studies/         scripts behind single experiment pages (rule search, prefix reuse, failure analysis, oracle test)
-experiments/     one page per experiment, indexed in experiments/README.md
-results/         scored runs
-third_party/pear PEAR, pinned
-```
-
 ## Acknowledgements
 
 Built on [PEAR](https://github.com/mit-han-lab/pear) (MIT HAN Lab) and [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO).
