@@ -10,8 +10,7 @@ We reduce it at two levels, without retraining PEAR:
 - **A · Context level: what goes into the context.** Evicting old reasoning, bounding the context or letting PEAR
   manage its own history lowers the peak KV cache by up to 62%, but the policy forgets what it had worked out and
   re-derives it: after a cut its reasoning grows 1.2–7.0×, and these methods generate 1.6–3.6× the tokens of the full
-  context. The memory saved is paid back in compute. Only early stop cuts both: it keeps nearly every success (56 vs.
-  59 of 100 test episodes) and reduces KV reads by 71%.
+  context.
 - **B · KV level: how what was read is stored.** Cache rules, written by an LLM in a self-evolution loop, set the
   precision of every token's K and V per layer and KV head (fp8, int4, int2 or drop). They are scored by how well the
   probability of each executed action token matches the full cache. On held-out episodes the round-6 rule keeps 31% of
