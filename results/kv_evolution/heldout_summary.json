@@ -1,0 +1,386 @@
+{
+ "identity_bf16": {
+  "act_dlogp_round": 0.0076,
+  "act_dlogp_round_min": -0.5997,
+  "act_frac_rounds_worse": 0.0919,
+  "act_frac_rounds_better": 0.0938,
+  "kl_mean": 0.0002,
+  "top1_agree": 0.9997,
+  "mean_frac": 2.0,
+  "peak_frac": 2.0,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0044,
+    "mean_frac": 2.0
+   },
+   "t6_r2": {
+    "act_dlogp_round": 0.0313,
+    "mean_frac": 2.0
+   },
+   "t6_r8": {
+    "act_dlogp_round": 0.0084,
+    "mean_frac": 2.0
+   },
+   "t2_r8": {
+    "act_dlogp_round": 0.013,
+    "mean_frac": 2.0
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.01,
+    "mean_frac": 2.0
+   }
+  }
+ },
+ "fp8_full": {
+  "act_dlogp_round": 0.0055,
+  "act_dlogp_round_min": -0.4362,
+  "act_frac_rounds_worse": 0.0928,
+  "act_frac_rounds_better": 0.1112,
+  "kl_mean": 0.0003,
+  "top1_agree": 0.9992,
+  "mean_frac": 1.0,
+  "peak_frac": 1.0,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0203,
+    "mean_frac": 1.0
+   },
+   "t6_r2": {
+    "act_dlogp_round": 0.0112,
+    "mean_frac": 1.0
+   },
+   "t6_r8": {
+    "act_dlogp_round": 0.038,
+    "mean_frac": 1.0
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.0109,
+    "mean_frac": 1.0
+   },
+   "t6_r5": {
+    "act_dlogp_round": 0.0093,
+    "mean_frac": 1.0
+   }
+  }
+ },
+ "kvwin1": {
+  "act_dlogp_round": -0.4314,
+  "act_dlogp_round_min": -7.0476,
+  "act_frac_rounds_worse": 0.4462,
+  "act_frac_rounds_better": 0.0897,
+  "kl_mean": 0.009,
+  "top1_agree": 0.9959,
+  "mean_frac": 0.3397,
+  "peak_frac": 0.3359,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.9229,
+    "mean_frac": 0.1884
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0935,
+    "mean_frac": 0.4907
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.6552,
+    "mean_frac": 0.3965
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.1482,
+    "mean_frac": 0.3475
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.3374,
+    "mean_frac": 0.2755
+   }
+  }
+ },
+ "kvwin2": {
+  "act_dlogp_round": -0.3454,
+  "act_dlogp_round_min": -8.1676,
+  "act_frac_rounds_worse": 0.3863,
+  "act_frac_rounds_better": 0.1086,
+  "kl_mean": 0.0074,
+  "top1_agree": 0.997,
+  "mean_frac": 0.378,
+  "peak_frac": 0.3657,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.7221,
+    "mean_frac": 0.2247
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0539,
+    "mean_frac": 0.5185
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.505,
+    "mean_frac": 0.4304
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.1911,
+    "mean_frac": 0.3904
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.2547,
+    "mean_frac": 0.3261
+   }
+  }
+ },
+ "kvwin3": {
+  "act_dlogp_round": -0.3023,
+  "act_dlogp_round_min": -9.2321,
+  "act_frac_rounds_worse": 0.3606,
+  "act_frac_rounds_better": 0.0988,
+  "kl_mean": 0.0061,
+  "top1_agree": 0.9979,
+  "mean_frac": 0.4269,
+  "peak_frac": 0.3941,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.6135,
+    "mean_frac": 0.2584
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0281,
+    "mean_frac": 0.5569
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.481,
+    "mean_frac": 0.47
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.109,
+    "mean_frac": 0.4703
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.2799,
+    "mean_frac": 0.3787
+   }
+  }
+ },
+ "streamingllm": {
+  "act_dlogp_round": -0.7947,
+  "act_dlogp_round_min": -23.4072,
+  "act_frac_rounds_worse": 0.3097,
+  "act_frac_rounds_better": 0.1188,
+  "kl_mean": 0.015,
+  "top1_agree": 0.9957,
+  "mean_frac": 0.4663,
+  "peak_frac": 0.3288,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.5363,
+    "mean_frac": 0.234
+   },
+   "t6_r2": {
+    "act_dlogp_round": -1.4043,
+    "mean_frac": 0.472
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.968,
+    "mean_frac": 0.4906
+   },
+   "t2_r8": {
+    "act_dlogp_round": -1.0718,
+    "mean_frac": 0.4241
+   },
+   "t6_r5": {
+    "act_dlogp_round": 0.0069,
+    "mean_frac": 0.7106
+   }
+  }
+ },
+ "s1_headrole_reason_cam": {
+  "act_dlogp_round": -0.0934,
+  "act_dlogp_round_min": -2.8663,
+  "act_frac_rounds_worse": 0.2676,
+  "act_frac_rounds_better": 0.0878,
+  "kl_mean": 0.0019,
+  "top1_agree": 0.9984,
+  "mean_frac": 0.3847,
+  "peak_frac": 0.3485,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0896,
+    "mean_frac": 0.2682
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.2016,
+    "mean_frac": 0.5203
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.1394,
+    "mean_frac": 0.4406
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.02,
+    "mean_frac": 0.3608
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.0164,
+    "mean_frac": 0.3335
+   }
+  }
+ },
+ "s2_s2_cheap_anchor_tails_i2": {
+  "act_dlogp_round": -0.1046,
+  "act_dlogp_round_min": -1.5076,
+  "act_frac_rounds_worse": 0.2519,
+  "act_frac_rounds_better": 0.063,
+  "kl_mean": 0.0012,
+  "top1_agree": 0.9984,
+  "mean_frac": 0.3818,
+  "peak_frac": 0.35,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0626,
+    "mean_frac": 0.2511
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.1851,
+    "mean_frac": 0.5159
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.1664,
+    "mean_frac": 0.4417
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.055,
+    "mean_frac": 0.3695
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.0538,
+    "mean_frac": 0.3308
+   }
+  }
+ },
+ "s3_r3_cheap_headmix_tails": {
+  "act_dlogp_round": -0.0467,
+  "act_dlogp_round_min": -0.9598,
+  "act_frac_rounds_worse": 0.2215,
+  "act_frac_rounds_better": 0.0979,
+  "kl_mean": 0.0011,
+  "top1_agree": 0.9987,
+  "mean_frac": 0.4127,
+  "peak_frac": 0.3719,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.024,
+    "mean_frac": 0.2869
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0401,
+    "mean_frac": 0.5387
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.1388,
+    "mean_frac": 0.4643
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.0441,
+    "mean_frac": 0.398
+   },
+   "t6_r5": {
+    "act_dlogp_round": 0.0138,
+    "mean_frac": 0.3759
+   }
+  }
+ },
+ "s4_r4_tokwin6k_plan_notes": {
+  "act_dlogp_round": -0.0491,
+  "act_dlogp_round_min": -0.9214,
+  "act_frac_rounds_worse": 0.1733,
+  "act_frac_rounds_better": 0.0721,
+  "kl_mean": 0.0007,
+  "top1_agree": 0.999,
+  "mean_frac": 0.4502,
+  "peak_frac": 0.3898,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.045,
+    "mean_frac": 0.2899
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0257,
+    "mean_frac": 0.5691
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.0908,
+    "mean_frac": 0.4945
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.0241,
+    "mean_frac": 0.4284
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.0597,
+    "mean_frac": 0.4692
+   }
+  }
+ },
+ "s5_r5_age4_cur_i4": {
+  "act_dlogp_round": -0.0286,
+  "act_dlogp_round_min": -0.8348,
+  "act_frac_rounds_worse": 0.1525,
+  "act_frac_rounds_better": 0.0847,
+  "kl_mean": 0.0004,
+  "top1_agree": 0.9995,
+  "mean_frac": 0.407,
+  "peak_frac": 0.3589,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0273,
+    "mean_frac": 0.2936
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0322,
+    "mean_frac": 0.5137
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.0471,
+    "mean_frac": 0.4063
+   },
+   "t2_r8": {
+    "act_dlogp_round": -0.0074,
+    "mean_frac": 0.4149
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.029,
+    "mean_frac": 0.4063
+   }
+  }
+ },
+ "s6_r6_age4_h2o_runwin4k": {
+  "act_dlogp_round": -0.035,
+  "act_dlogp_round_min": -1.1708,
+  "act_frac_rounds_worse": 0.1672,
+  "act_frac_rounds_better": 0.068,
+  "kl_mean": 0.0006,
+  "top1_agree": 0.9994,
+  "mean_frac": 0.3094,
+  "peak_frac": 0.258,
+  "per_episode": {
+   "t4_r3": {
+    "act_dlogp_round": -0.0671,
+    "mean_frac": 0.2713
+   },
+   "t6_r2": {
+    "act_dlogp_round": -0.0558,
+    "mean_frac": 0.2462
+   },
+   "t6_r8": {
+    "act_dlogp_round": -0.0714,
+    "mean_frac": 0.2679
+   },
+   "t2_r8": {
+    "act_dlogp_round": 0.0428,
+    "mean_frac": 0.3353
+   },
+   "t6_r5": {
+    "act_dlogp_round": -0.0233,
+    "mean_frac": 0.4261
+   }
+  }
+ }
+}
