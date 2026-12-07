@@ -25,6 +25,6 @@ We reduce it at two levels, without retraining PEAR:
 | part | branch | what is there |
 |---|---|---|
 | A · Context level | [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) | the method code, `run.sh` for every condition, the results table and a demo video |
-| A · Context level | [`context-management`](https://github.com/Zarreboln/pear-bound-eval/tree/context-management) | per-experiment pages and logs of the context-management runs (development and test sets) |
+| A · Context level | [`evaluation`](https://github.com/Zarreboln/pear-bound-eval/tree/evaluation) | per-experiment pages and logs of the context-management runs (development and test sets) |
 | A · Context level | [`fp8-kv-cache`](https://github.com/Zarreboln/pear-bound-eval/tree/fp8-kv-cache) | the full-context run with an FP8 KV cache on the development set |
 | B · KV level | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, evolution loop, all 36 rules, Opus's notes and sessions per round, scores, held-out and test results, and a video |
