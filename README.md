@@ -7,7 +7,7 @@ episode reaches 256k tokens, most of it old reasoning. A long context costs twic
 out of the token budget), and every decoded token reads the whole KV cache, so decoding is bound by memory bandwidth.
 We reduce it at two levels, without retraining PEAR:
 
-- **A · Context level: what goes into the context.** Evicting old reasoning, bounding the context or letting PEAR
+- **A · Context management: what goes into the context.** Evicting old reasoning, bounding the context or letting PEAR
   manage its own history lowers the peak KV cache by up to 62%, but the policy forgets what it had worked out and
   re-derives it: after a cut its reasoning grows 1.2–7.0×, and these methods generate 1.6–3.6× the tokens of the full
   context.
@@ -23,7 +23,7 @@ We reduce it at two levels, without retraining PEAR:
 
 ## Demos
 
-**A · Context level.** One test episode (task 4, trial 15), full context against the stepped window (32k → 8k).
+**A · Context management.** One test episode (task 4, trial 15), full context against the stepped window (32k → 8k).
 These are two separate sampled runs from the same initial state, so the trajectories differ. Both succeed; the
 window finishes in 9.9 min against 24.7 min. Shown 30× faster.
 Details on the [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) branch.
@@ -42,7 +42,7 @@ bars are this example episode; every number is a mean over the 10 search episode
 
 | part | branch | what is there |
 |---|---|---|
-| A · Context level | [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) | the method code, `run.sh` for every condition, the results table and a demo video |
-| A · Context level | [`evaluation`](https://github.com/Zarreboln/pear-bound-eval/tree/evaluation) | per-experiment pages and logs of the context-management runs (development and test sets) |
-| A · Context level | [`fp8-kv-cache`](https://github.com/Zarreboln/pear-bound-eval/tree/fp8-kv-cache) | the full-context run with an FP8 KV cache on the development set |
+| A · Context management | [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) | the method code, `run.sh` for every condition, the results table and a demo video |
+| A · Context management | [`evaluation`](https://github.com/Zarreboln/pear-bound-eval/tree/evaluation) | per-experiment pages and logs of the context-management runs (development and test sets) |
+| A · Context management | [`fp8-kv-cache`](https://github.com/Zarreboln/pear-bound-eval/tree/fp8-kv-cache) | the full-context run with an FP8 KV cache on the development set |
 | B · KV cache eviction | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, evolution loop, all 36 rules, Opus's notes and sessions per round, scores, held-out and test results, and a video |
