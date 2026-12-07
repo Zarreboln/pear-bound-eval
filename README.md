@@ -20,6 +20,22 @@ We reduce it at two levels, without retraining PEAR:
 
 ![Poster](docs/poster.png)
 
+## Demos
+
+**A · Context level.** One test episode (task 4, trial 15), full context against the stepped window (32k → 8k).
+Both succeed; the window finishes in 9.9 min against 24.7 min. Shown 30× faster.
+Details on the [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) branch.
+
+https://github.com/user-attachments/assets/b474b2bf-e946-497c-85ec-b75132dcb36d
+
+**B · KV level.** One search episode replayed under the full cache, two baselines and the best cache rule of each
+evolution round: the robot, each rule's score round by round, and what each rule keeps in the cache. The curves and
+bars are this example episode; every number is a mean over the 10 search episodes. Click for the video
+([mp4](docs/kv_evolution_demo.mp4)); details on the
+[`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) branch.
+
+[![KV cache rules, rounds 1-6, on one example episode](docs/kv_evolution_demo.gif)](docs/kv_evolution_demo.mp4)
+
 ## Index
 
 | part | branch | what is there |
