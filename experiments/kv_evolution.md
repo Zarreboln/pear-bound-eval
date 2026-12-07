@@ -1,4 +1,4 @@
-# Experiment: self-evolved KV cache rules
+# Experiment: KV cache eviction and quantization with self-evolved rules
 
 **Question.** The context-management experiments decide what goes into PEAR's context. Here the context stays the
 same, and we ask how much of the KV cache can be dropped or quantized without changing the actions PEAR takes. The
