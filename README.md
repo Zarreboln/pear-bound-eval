@@ -13,7 +13,9 @@ We reduce it at two levels, without retraining PEAR:
   context.
 - **B · KV level: how what was read is stored.** Cache rules, written by an LLM in a self-evolution loop, set the
   precision of every token's K and V per layer and KV head (fp8, int4, int2 or drop). They are scored by how well the
-  probability of each executed action token matches the full cache. On held-out episodes the round-6 rule keeps 31% of
+  probability of each executed action token matches the full cache. The rules learned to keep the actions and arm states in fp8,
+  the plan, the start and end of each reasoning run and the recent tokens in int4 or int2, old content only in the KV
+  heads that read it, and to drop the rest. On held-out episodes the round-6 rule keeps 31% of
   the KV cache and changes the action log-probability by −0.035, where keeping the last 2 rounds (38%) changes it by
   −0.35 and StreamingLLM (47%) by −0.79.
 
