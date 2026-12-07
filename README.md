@@ -232,7 +232,6 @@ Notes:
 | [`pear_local/budget_rounds.py`](pear_local/budget_rounds.py) | reasoning tokens per round of the budget-ended episodes |
 | [`pear_local/token_timeline.py`](pear_local/token_timeline.py) | round-by-round token timeline of one episode against the 256k budget |
 | [`pear_local/make_sets.py`](pear_local/make_sets.py) | writes the development and test sets |
-| `pear_local/render_run.py`, `replay.sh`, `replay_video.py`, `render_videos.sh` | replay episodes into videos (CPU rendering) |
 | `pear_local/trace_goals.py`, `trace_all.sh`, `run_libero_py.sh` | goal-predicate trace after every round (CPU) |
 | [`pear_local/failure_summary.py`](pear_local/failure_summary.py) | subgoal progress, grasps and stopped moves |
 | [`pear_local/peek_rounds.py`](pear_local/peek_rounds.py) | prints the action, outcome and reasoning tail of chosen rounds |
