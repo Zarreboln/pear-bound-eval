@@ -45,4 +45,4 @@ bars are this example episode; every number is a mean over the 10 search episode
 | A · Context management | [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) | the method code, `run.sh` for every condition, the results table and a demo video |
 | A · Context management | [`evaluation`](https://github.com/Zarreboln/pear-bound-eval/tree/evaluation) | per-experiment pages and logs of the context-management runs (development and test sets) |
 | A · Context management | [`fp8-kv-cache`](https://github.com/Zarreboln/pear-bound-eval/tree/fp8-kv-cache) | the full-context run with an FP8 KV cache on the development set |
-| B · KV cache eviction | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, evolution loop, all 36 rules, Opus's notes and sessions per round, scores, held-out and test results, and a video |
+| B · KV cache eviction | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, all 36 rules, scores, held-out and test results, and a video |
