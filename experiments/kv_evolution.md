@@ -14,7 +14,6 @@ cache rules are written by an LLM (Claude Opus 5.5) in a self-evolution loop.
 | Score | Teacher forcing on recorded successful episodes: the change in log-probability of each round's executed action block, rule cache vs. full bf16 cache, averaged over rounds and episodes. 0 = no change. |
 | Cost | KV kept, as a fraction of a full fp8 cache |
 | Loop | 6 rounds. Each round Opus 5.5, in a Docker sandbox, reads every earlier rule and score and writes 6 new rules ($6.07 in total). "Best" below = highest score with KV kept ≤ 45%. |
-| Episodes | search: 10 successful development episodes (Opus sees these scores); held-out: 5 other development episodes; test: 14 successful test episodes |
 | Baselines | keep the last 1 / 2 / 3 rounds; StreamingLLM (4 sink + last 16,384 tokens); all KV fp8 |
 
 ## Search episodes: best rule per round
