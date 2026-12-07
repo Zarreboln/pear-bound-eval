@@ -9,6 +9,7 @@ This repository contains:
 - the development and test episode sets;
 - the implementation of the context-management method (`pear_local/context_loop.py`);
 - one page per experiment in [`experiments/`](experiments/);
+- the KV-cache rule evolution: scorer, loop and rules in [`kv_heads/`](kv_heads/);
 - the scoring script used to compare conditions.
 
 ## Status (2026-12-01)
@@ -20,6 +21,7 @@ This repository contains:
 | Method | Implemented in `pear_local/context_loop.py`: reasoning eviction with the last *k* rounds kept, per-round outcome summaries, and a context cap *C*. The per-round reasoning cap is not implemented yet. |
 | Development-set runs | *k* ∈ {0, 1} × with / without summaries: done. See [experiments/](experiments/). |
 | Test-set runs | Full context, *k* ∈ {0, 1} × with / without summaries, and self-management: done. See [experiments/test_set.md](experiments/test_set.md). |
+| KV cache rules | Six rounds of LLM-evolved KV cache rules (per token, layer and KV head: fp8 / int4 / int2 / drop), scored by teacher forcing. Search episodes done; held-out and test in progress. See [experiments/kv_evolution.md](experiments/kv_evolution.md). |
 
 ## Setup
 
