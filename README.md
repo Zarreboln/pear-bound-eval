@@ -1,4 +1,4 @@
-# LeanVLA: Context Management and KV Cache Eviction for Reasoning VLAs
+# LeanVLA: Trimming the Context and the KV Cache of Reasoning VLAs
 
 Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learning Computing
 
