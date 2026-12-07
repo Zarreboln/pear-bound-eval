@@ -23,10 +23,11 @@ We reduce it at two levels, without retraining PEAR:
 ## Demos
 
 **A · Context level.** One test episode (task 4, trial 15), full context against the stepped window (32k → 8k).
-Both succeed; the window finishes in 9.9 min against 24.7 min. Shown 30× faster.
+These are two separate sampled runs from the same initial state, so the trajectories differ. Both succeed; the
+window finishes in 9.9 min against 24.7 min. Shown 30× faster. Click for the video ([mp4](docs/context_demo.mp4)).
 Details on the [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) branch.
 
-https://github.com/user-attachments/assets/b474b2bf-e946-497c-85ec-b75132dcb36d
+[![Full context against the stepped window on one test episode](docs/context_demo.gif)](docs/context_demo.mp4)
 
 **B · KV level.** One search episode replayed under the full cache, two baselines and the best cache rule of each
 evolution round: the robot, each rule's score round by round, and what each rule keeps in the cache. The curves and
