@@ -11,7 +11,7 @@ We reduce it at two levels, without retraining PEAR:
   manage its own history lowers the peak KV cache by up to 62%, but the policy forgets what it had worked out and
   re-derives it: after a cut its reasoning grows 1.2–7.0×, and these methods generate 1.6–3.6× the tokens of the full
   context.
-- **B · KV level: how what was read is stored.** Cache rules, written by an LLM in a self-evolution loop, set the
+- **B · KV cache eviction: how what was read is stored.** Cache rules, written by an LLM in a self-evolution loop, set the
   precision of every token's K and V per layer and KV head (fp8, int4, int2 or drop). They are scored by how well the
   probability of each executed action token matches the full cache. The rules learned to keep the actions and arm states in fp8,
   the plan, the start and end of each reasoning run and the recent tokens in int4 or int2, old content only in the KV
@@ -30,7 +30,7 @@ Details on the [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/rel
 
 ![Full context against the stepped window on one test episode](docs/context_demo.gif)
 
-**B · KV level.** One search episode replayed step by step under the full cache, two baselines and the best cache rule of each
+**B · KV cache eviction.** One search episode replayed step by step under the full cache, two baselines and the best cache rule of each
 evolution round: the robot, each rule's score round by round, and what each rule keeps in the cache. The curves and
 bars are this example episode; every number is a mean over the 10 search episodes. Click for the video
 ([mp4](docs/kv_evolution_demo.mp4)); details on the
@@ -45,4 +45,4 @@ bars are this example episode; every number is a mean over the 10 search episode
 | A · Context level | [`release`](https://github.com/Zarreboln/pear-bound-eval/tree/release) | the method code, `run.sh` for every condition, the results table and a demo video |
 | A · Context level | [`evaluation`](https://github.com/Zarreboln/pear-bound-eval/tree/evaluation) | per-experiment pages and logs of the context-management runs (development and test sets) |
 | A · Context level | [`fp8-kv-cache`](https://github.com/Zarreboln/pear-bound-eval/tree/fp8-kv-cache) | the full-context run with an FP8 KV cache on the development set |
-| B · KV level | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, evolution loop, all 36 rules, Opus's notes and sessions per round, scores, held-out and test results, and a video |
+| B · KV cache eviction | [`kv-eviction`](https://github.com/Zarreboln/pear-bound-eval/tree/kv-eviction) | the self-evolved KV cache rules: scorer, evolution loop, all 36 rules, Opus's notes and sessions per round, scores, held-out and test results, and a video |
