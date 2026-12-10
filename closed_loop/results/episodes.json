@@ -1,0 +1,226 @@
+[
+ {
+  "cache": "fp8_full",
+  "task_id": 0,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 24
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 0,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 24
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 1,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 22
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 1,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 21
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 2,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 17
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 2,
+  "trial_id": 12,
+  "status": "done",
+  "success": true,
+  "rounds": 20
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 4,
+  "trial_id": 11,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 33
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 4,
+  "trial_id": 12,
+  "status": "done",
+  "success": true,
+  "rounds": 24
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 5,
+  "trial_id": 13,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 14
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 6,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 18
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 6,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 19
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 7,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 24
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 7,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 21
+ },
+ {
+  "cache": "fp8_full",
+  "task_id": 8,
+  "trial_id": 13,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 43
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 0,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 23
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 0,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 27
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 1,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 21
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 1,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 23
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 2,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 22
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 2,
+  "trial_id": 12,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 27
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 4,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 37
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 4,
+  "trial_id": 12,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 43
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 5,
+  "trial_id": 13,
+  "status": "running",
+  "success": null,
+  "rounds_so_far": 18
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 6,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 31
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 6,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 21
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 7,
+  "trial_id": 10,
+  "status": "done",
+  "success": true,
+  "rounds": 21
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 7,
+  "trial_id": 11,
+  "status": "done",
+  "success": true,
+  "rounds": 24
+ },
+ {
+  "cache": "s6_r6_age4_h2o_runwin4k",
+  "task_id": 8,
+  "trial_id": 13,
+  "status": "done",
+  "success": true,
+  "rounds": 30
+ }
+]
