@@ -10,11 +10,25 @@ Jiapeng Chen, Zining Liu, Xuan Ly · MIT 6.5940 TinyML and Efficient Deep Learni
 
 ## Demo
 
-https://github.com/user-attachments/assets/b474b2bf-e946-497c-85ec-b75132dcb36d
+Both GIFs are shown 60× faster.
+
+![Full context and the stepped window on one test episode](results/demo/task4_trial15.gif)
 
 One test episode (task 4, trial 15), full context against the stepped window (32k → 8k), each replayed on the
-evaluation's engine among 31 sessions of its own method. Both succeed; the window finishes in 9.9 min against 24.7 min.
-Shown 30× faster. Details: [results/demo/task4_trial15.legend.md](results/demo/task4_trial15.legend.md).
+evaluation's engine with 32 sessions, among its own method's traffic (the window's neighbours hold less KV). Both
+succeed: the window finishes in 9.9 min against 24.7 and holds at most 2.0 GiB of KV cache against 5.3. Most of the
+time gap is this run generating fewer tokens (32.8k against 60.4k); per token the window is 1.35× faster. The episode
+favours the window: over the test set it generates 1.8× the tokens and solves 49 episodes against 59, while reading
+2.6× less KV (Results). Details: [results/demo/task4_trial15.legend.md](results/demo/task4_trial15.legend.md).
+
+![Full context and the same policy given object positions on one Long task-8 episode](results/demo/long8_trial1025.gif)
+
+One LIBERO-Long task-8 episode from a development initial state. Full context sets the first pot down on the stove's
+edge, where it tips over, and runs out of steps after 202k generated tokens with no pot on the stove. Given the objects'
+positions (privileged simulator state: a diagnostic, not a deployable method), the same policy finishes in 16 rounds
+with 13k. On this task the boxes take success from 4 to 21 of 25. The clocks are each run's own recorded times, not an
+equal-load comparison. Details:
+[results/demo/long8_trial1025.legend.md](results/demo/long8_trial1025.legend.md).
 
 ## Findings
 
