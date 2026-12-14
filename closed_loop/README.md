@@ -5,8 +5,7 @@ recorded tokens are fed back and only the log-probability of the executed action
 runs in closed loop instead. PEAR generates its own reasoning and actions with the compressed cache, the simulator
 executes them, and an episode ends in success or failure.
 
-**Status (2026-12-10): 22 of 28 episodes are done, and all 22 succeed.** The remaining 6 episodes are still running;
-this page will be updated when they finish.
+**Result (2026-12-14): all 28 episodes are done. Both caches succeed on 11 of 14.**
 
 ## Setup
 
@@ -20,35 +19,26 @@ this page will be updated when they finish.
 
 ## Results
 
-| Cache | Episodes done | Success | Median rounds | KV kept |
+| Cache | Episodes | Success | Median rounds | KV kept |
 |---|---|---|---|---|
-| `fp8_full` | 11 / 14 | 11 / 11 | 21 | 100% |
-| `s6_r6_age4_h2o_runwin4k` | 11 / 14 | 11 / 11 | 23 | 46% |
+| `fp8_full` | 14 | 11 / 14 | 23 | 100% |
+| `s6_r6_age4_h2o_runwin4k` | 14 | 11 / 14 | 25 | 32% |
 
-- **Success.** Both caches succeed on every finished episode.
-- **Rounds.** Nine initial states are finished under both caches. On those nine, the rule takes more rounds on six
-  and fewer on three. The largest difference is task 6, trial 10: 31 rounds under the rule, 18 under fp8.
+- **Success.** Both caches succeed on 11 of the 14 initial states, but not on the same ones. Both fail task 5,
+  trial 13. Only `fp8_full` fails task 4, trial 11 and task 8, trial 13; only the rule fails task 2, trial 12 and
+  task 4, trial 12. With 14 episodes per cache, this shows no loss of success under the rule, not that the two are
+  equal.
+- **Rounds.** Nine initial states succeed under both caches. On those nine, the rule takes more rounds on six and
+  fewer on three. The largest difference is task 6, trial 10: 31 rounds under the rule, 18 under fp8. Two of the
+  rule's failures run much longer than any fp8 episode (54 and 55 rounds).
 - **KV kept.** This is the cache size relative to keeping every key and value in fp8, read at the end of each round
-  and weighted by the tokens generated in that round. It is computed over the 8 rule episodes whose job parts are
-  complete (206 rounds), and ranges from 23% to 79% across rounds. Teacher forcing on the same 14 initial states gave
-  41%. The closed-loop number is measured on PEAR's own trajectories, which differ from the recorded ones.
+  and weighted by the tokens generated in that round. It is computed over all 14 rule episodes (417 rounds) and
+  ranges from 11% to 82% across rounds; the unweighted mean over rounds is 41%. Teacher forcing on the same 14
+  initial states gave 41%. The closed-loop number is measured on PEAR's own trajectories, which differ from the
+  recorded ones.
 
 Per-episode results are in [`results/episodes.json`](results/episodes.json), and the per-round cache size of the rule
 episodes is in [`results/kv_kept_rule.json`](results/kv_kept_rule.json).
-
-### Episodes still running
-
-| Cache | Task | Trial | Rounds so far |
-|---|---|---|---|
-| `fp8_full` | 4 | 11 | 33 |
-| `fp8_full` | 5 | 13 | 14 |
-| `fp8_full` | 8 | 13 | 43 |
-| `s6_r6_age4_h2o_runwin4k` | 2 | 12 | 27 |
-| `s6_r6_age4_h2o_runwin4k` | 4 | 12 | 43 |
-| `s6_r6_age4_h2o_runwin4k` | 5 | 13 | 18 |
-
-These are the episodes with the longest reasoning rounds. A single round can take longer than a cluster job's time
-limit, which is why they finish last.
 
 ## Engine
 

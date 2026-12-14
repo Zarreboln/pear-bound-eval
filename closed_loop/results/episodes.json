@@ -51,9 +51,9 @@
   "cache": "fp8_full",
   "task_id": 4,
   "trial_id": 11,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 33
+  "status": "done",
+  "success": false,
+  "rounds": 36
  },
  {
   "cache": "fp8_full",
@@ -67,9 +67,9 @@
   "cache": "fp8_full",
   "task_id": 5,
   "trial_id": 13,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 14
+  "status": "done",
+  "success": false,
+  "rounds": 27
  },
  {
   "cache": "fp8_full",
@@ -107,9 +107,9 @@
   "cache": "fp8_full",
   "task_id": 8,
   "trial_id": 13,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 43
+  "status": "done",
+  "success": false,
+  "rounds": 43
  },
  {
   "cache": "s6_r6_age4_h2o_runwin4k",
@@ -155,9 +155,9 @@
   "cache": "s6_r6_age4_h2o_runwin4k",
   "task_id": 2,
   "trial_id": 12,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 27
+  "status": "done",
+  "success": false,
+  "rounds": 54
  },
  {
   "cache": "s6_r6_age4_h2o_runwin4k",
@@ -171,17 +171,17 @@
   "cache": "s6_r6_age4_h2o_runwin4k",
   "task_id": 4,
   "trial_id": 12,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 43
+  "status": "done",
+  "success": false,
+  "rounds": 55
  },
  {
   "cache": "s6_r6_age4_h2o_runwin4k",
   "task_id": 5,
   "trial_id": 13,
-  "status": "running",
-  "success": null,
-  "rounds_so_far": 18
+  "status": "done",
+  "success": false,
+  "rounds": 26
  },
  {
   "cache": "s6_r6_age4_h2o_runwin4k",
