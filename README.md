@@ -19,6 +19,25 @@ cache rules are written by an LLM (Claude Opus 5.5) in a self-evolution loop.
 
 ![Evolution loop](results/kv_evolution/media/loop.png)
 
+## Reproduce
+
+[`run.sh`](run.sh) runs every step. `./run.sh` alone prints the full usage and settings.
+
+```bash
+./run.sh table                                   # the test table below, from the stored scores (no GPU, no data)
+./run.sh check                                   # every rule passes the static check and runs (CPU, no model)
+./run.sh all <PEAR run dir> kv_heads/eps_test.txt   # rebuild the test episodes, probe, score, print the table (GPU)
+```
+
+`all` is `build` (rebuild each listed episode of a recorded PEAR run in the LIBERO simulator and tokenize it, CPU),
+`probe` (one full-context pass per episode: reference log-probabilities at the action tokens and attention, GPU) and
+`score` (teacher forcing under each rule, by default the baselines and the best rule of each round, GPU), each of which
+can also be run on its own. It needs the PEAR checkpoint (`MODEL`), a PEAR checkout for its LIBERO environment
+(`PEAR_DIR`, `LIBERO_PY`) and a recorded run with the full context. Every score is paired with `identity_bf16`, the full
+bf16 cache through the same scorer on the same GPU, so the scorer's rounding cancels. The scores behind the test
+table are in [`results/kv_evolution/test_scores`](results/kv_evolution/test_scores) (one B200, FP8 block-quantized
+weights).
+
 ## Setup
 
 | | |
@@ -211,6 +230,9 @@ episodes; the curves and bars are this episode: [`evolution_rounds1-6_t1_r0.mp4`
 |---|---|
 | [`assemble.py`](kv_heads/assemble.py) | tokenizes a rebuilt episode for teacher forcing |
 | [`build_episode.py`](kv_heads/build_episode.py) | rebuilds a recorded episode in the simulator (CPU) |
+| [`video_specs.py`](kv_heads/video_specs.py) | per-episode round boundaries of a recorded run, read by `build_episode.py` |
+| [`lm_logits.py`](kv_heads/lm_logits.py), [`fp8_ref.py`](kv_heads/fp8_ref.py) | logits at chosen positions; plain-torch forward for block-FP8 weights (used by the probe and the scorer) |
+| [`summarize.py`](kv_heads/summarize.py) | table of scored rules: KV kept and the score paired with `identity_bf16` |
 | [`cluster/build_test.sh`](kv_heads/cluster/build_test.sh) | test set: choose and rebuild the episodes |
 | [`cluster/eval_bundle_orcd.sbatch`](kv_heads/cluster/eval_bundle_orcd.sbatch) | Slurm job: several rules on one GPU |
 | [`cluster/eval_rule_orcd.sbatch`](kv_heads/cluster/eval_rule_orcd.sbatch) | Slurm job: one rule |
@@ -233,6 +255,7 @@ episodes; the curves and bars are this episode: [`evolution_rounds1-6_t1_r0.mp4`
 | [`scores_search.csv`](results/kv_evolution/scores_search.csv) | every rule's score and KV kept on the search episodes |
 | [`attention_kept_10ep.json`](results/kv_evolution/attention_kept_10ep.json) | share of the actions' attention on kept tokens, per rule, mean of the 10 search episodes |
 | [`test_summary.json`](results/kv_evolution/test_summary.json) | test scores, per rule and episode |
+| [`test_scores/`](results/kv_evolution/test_scores) | the scorer's raw outputs on the test episodes, one file per rule (input of `./run.sh table`) |
 | [`heldout_summary.json`](results/kv_evolution/heldout_summary.json) | held-out scores, per rule and episode |
 | [`attention_lift.png`](results/kv_evolution/media/attention_lift.png) | what the actions read (poster B3) |
 | [`best_rule_per_round.png`](results/kv_evolution/media/best_rule_per_round.png) | best rule per round (poster B4) |
