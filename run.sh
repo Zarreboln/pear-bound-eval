@@ -120,5 +120,5 @@ case $cmd in
   score) [ $# -ge 1 ] || { echo "./run.sh score EPS_FILE [RULE.py ...]" >&2; exit 1; }; e=$(abs "$1"); shift; score "$e" "$@" ;;
   all)   [ $# -eq 2 ] || { echo "./run.sh all RUN_DIR EPS_FILE" >&2; exit 1; }
          d=$(abs "$1"); e=$(abs "$2"); build "$d" "$e"; probe "$e"; score "$e" ;;
-  *)     sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)     awk 'NR > 1 && !/^#/ {exit} NR > 1' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
